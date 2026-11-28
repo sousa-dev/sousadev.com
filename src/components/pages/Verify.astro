@@ -1,0 +1,261 @@
+---
+import Eyebrow from '../Eyebrow.astro';
+import Button from '../Button.astro';
+import CTABlock from '../CTABlock.astro';
+import { useTranslations, type Locale } from '../../lib/i18n';
+import { path } from '../../lib/routes';
+import { CERTIFICATE_ID_PATTERN } from '../../lib/certifications';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+// Localised strings the lookup script needs; none is hardcoded in the script.
+const strings = JSON.stringify({
+  checking: t.verify.checking,
+  errFormat: t.verify.errFormat,
+  notFound: t.verify.notFound,
+  errNetwork: t.verify.errNetwork,
+});
+---
+
+<section class="intro">
+  <div class="texture"></div>
+  <div class="container intro__inner">
+    <Eyebrow>{t.verify.eyebrow}</Eyebrow>
+    <h1>{t.verify.title}</h1>
+    <p class="lead">{t.verify.sub}</p>
+
+    <!--
+      The registry is static: every certificate is its own page at
+      /verify/<id>. The script only checks that the page exists and goes to it,
+      so nothing here can report a certificate that was never issued.
+    -->
+    <form
+      class="lookup"
+      method="get"
+      action={path(locale, 'verify')}
+      novalidate
+      data-verify-form
+      data-base={path(locale, 'verify')}
+      data-pattern={CERTIFICATE_ID_PATTERN}
+      data-strings={strings}
+    >
+      <label class="lookup__label" for="certificate-id">{t.verify.idLabel}</label>
+      <div class="lookup__row">
+        <input
+          id="certificate-id"
+          name="id"
+          type="text"
+          required
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          maxlength="20"
+          placeholder="SD-2026-XXXX"
+          aria-describedby="certificate-hint certificate-result"
+        />
+        <Button type="submit" size="lg" class="lookup__submit">{t.verify.submit}</Button>
+      </div>
+      <p class="lookup__hint" id="certificate-hint">{t.verify.idHint}</p>
+      <p class="lookup__result" id="certificate-result" role="status" aria-live="polite" data-verify-result></p>
+      <noscript><p class="lookup__hint">{t.verify.noScript}</p></noscript>
+    </form>
+  </div>
+</section>
+
+<section class="section on-paper" aria-labelledby="how-heading">
+  <div class="container">
+    <h2 class="how__heading" id="how-heading">{t.verify.howTitle}</h2>
+    <div class="how">
+      {
+        t.verify.how.map((item) => (
+          <div class="how__item">
+            <h3 class="how__title">{item.title}</h3>
+            <p class="how__desc">{item.desc}</p>
+          </div>
+        ))
+      }
+    </div>
+    <a class="how__link" href={path(locale, 'audit')}>{t.verify.auditLink} <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<div class="verify__proposal">
+  <CTABlock locale={locale} />
+</div>
+
+<style>
+  .intro { position: relative; overflow: hidden; }
+  .intro__inner {
+    position: relative;
+    padding-block: var(--s-9) var(--s-9);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+  }
+  .intro__inner h1 { max-width: 900px; }
+  .intro__inner .lead { max-width: 640px; }
+
+  .lookup {
+    margin-top: var(--s-4);
+    max-width: 640px;
+    background: var(--graphite);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    padding: var(--s-7);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .lookup__label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label-sm);
+    text-transform: uppercase;
+    color: var(--label-dark);
+  }
+
+  .lookup__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-3);
+  }
+
+  .lookup input {
+    background: var(--ink);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-md);
+    padding: 13px 14px;
+    color: var(--text-on-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-body);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    min-height: var(--control-min);
+  }
+  .lookup input::placeholder { color: var(--label-dark); }
+  .lookup input:focus-visible {
+    border-color: var(--green);
+    outline: var(--focus-ring-width) solid var(--signal);
+    outline-offset: 1px;
+  }
+  .lookup input[aria-invalid='true'] { border-color: var(--amber-on-ink); }
+
+  .lookup__hint { font-size: var(--text-small); color: var(--label-dark); }
+  .lookup__result { font-size: var(--text-ui); color: var(--amber-on-ink); }
+  .lookup__result:empty { display: none; }
+
+  .how__heading { margin-bottom: var(--s-8); }
+
+  .how {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-7);
+  }
+  .how__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding-top: var(--s-5);
+    border-top: 2px solid var(--ink);
+  }
+  .how__title { font-size: var(--text-step-title); }
+  .how__desc { color: var(--body-light); font-size: var(--text-ui); }
+
+  .how__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: var(--tap-min);
+    margin-top: var(--s-7);
+    font-weight: 600;
+    font-size: var(--text-ui);
+    color: var(--forest);
+  }
+
+  .verify__proposal { padding-top: var(--s-9); }
+
+  @media (max-width: 1023px) {
+    .how { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+  }
+
+  @media (max-width: 639px) {
+    .intro__inner { padding-block: var(--s-7); }
+    .lookup { padding: var(--s-5); }
+    .lookup__row { grid-template-columns: minmax(0, 1fr); }
+    .how__heading { margin-bottom: var(--s-6); }
+    .verify__proposal { padding-top: var(--section-pad-mobile); }
+  }
+</style>
+
+<script>
+  // Progressive enhancement for the certificate lookup. Without it, a
+  // certificate is still reachable at its own address, as the page explains.
+  const form = document.querySelector<HTMLFormElement>('[data-verify-form]');
+  if (form) {
+    const input = form.querySelector<HTMLInputElement>('input[name="id"]');
+    const result = form.querySelector<HTMLElement>('[data-verify-result]');
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const strings = JSON.parse(form.dataset.strings ?? '{}') as Record<string, string>;
+    const pattern = new RegExp(form.dataset.pattern ?? '^$');
+    const base = form.dataset.base ?? '/verify';
+    const label = submit?.textContent ?? '';
+
+    const track = (event: string, data?: Record<string, string>) =>
+      (window as unknown as { umami?: { track: (e: string, d?: object) => void } }).umami?.track(event, data);
+
+    const fail = (message: string) => {
+      if (result) result.textContent = message;
+      input?.setAttribute('aria-invalid', 'true');
+      input?.focus();
+    };
+
+    const lookup = async (raw: string) => {
+      const id = raw.trim().toUpperCase().replace(/\s+/g, '');
+      if (result) result.textContent = '';
+      input?.removeAttribute('aria-invalid');
+      if (!pattern.test(id)) {
+        fail(strings.errFormat ?? '');
+        return;
+      }
+      if (submit) {
+        submit.disabled = true;
+        submit.textContent = `${strings.checking}…`;
+      }
+      const target = `${base}/${id.toLowerCase()}`;
+      try {
+        const response = await fetch(target, { method: 'HEAD', cache: 'no-store' });
+        if (response.ok) {
+          track('certificate-verified');
+          window.location.assign(target);
+          return;
+        }
+        track('certificate-not-found');
+        fail(response.status === 404 ? (strings.notFound ?? '') : (strings.errNetwork ?? ''));
+      } catch {
+        fail(strings.errNetwork ?? '');
+      }
+      if (submit) {
+        submit.disabled = false;
+        submit.textContent = label;
+      }
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      void lookup(input?.value ?? '');
+    });
+
+    // A link such as /verify?id=SD-2026-7K3F checks that ID straight away.
+    const preset = new URLSearchParams(window.location.search).get('id');
+    if (preset && input) {
+      input.value = preset;
+      void lookup(preset);
+    }
+  }
+</script>

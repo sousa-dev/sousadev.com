@@ -1,0 +1,34 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Certificate from '../../../components/pages/Certificate.astro';
+import { useTranslations, fill, LOCALES } from '../../../lib/i18n';
+import { certificatePath } from '../../../lib/routes';
+import { certificates, certificateSlug } from '../../../lib/certifications';
+
+// One page per record in src/content/certifications.json.
+export function getStaticPaths() {
+  return certificates.map((certificate) => ({
+    params: { id: certificateSlug(certificate.id) },
+    props: { certificate },
+  }));
+}
+
+const locale = 'en' as const;
+const t = useTranslations(locale);
+const { certificate } = Astro.props;
+const slug = certificateSlug(certificate.id);
+const heading = fill(t.verify.certHeading, { id: certificate.id });
+---
+
+<Base
+  locale={locale}
+  route="verify"
+  canonical={certificatePath(locale, slug)}
+  langHref={certificatePath('pt', slug)}
+  alternates={LOCALES.map((code) => ({ locale: code, href: certificatePath(code, slug) }))}
+  title={`${heading}, Sousa Dev`}
+  description={t.seo.verify.description}
+  noindex
+>
+  <Certificate locale={locale} certificate={certificate} />
+</Base>

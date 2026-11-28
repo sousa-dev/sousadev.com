@@ -10,6 +10,8 @@
     "products": "Products",
     "about": "About",
     "blog": "Blog",
+    "audit": "Vibe code audit",
+    "verify": "Verify a certificate",
     "menu": "Menu",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
@@ -233,6 +235,330 @@
     "backToIndex": "All articles",
     "notTranslated": "This article is only available in English."
   },
+  "audit": {
+    "eyebrow": "Vibe code audit",
+    "title1": "Built with AI.",
+    "title2": "Audited and certified.",
+    "sub": "AI coding tools get a product working in days. They do not tell you whether it is secure, whether it scales or whether the servers it runs on are reliable. Sousa Dev audits the whole system, reports every problem with its severity and its solution, and certifies it when it passes our quality gate.",
+    "primary": "Request a call",
+    "secondary": "See what we check",
+    "meta": [
+      "READ-ONLY ACCESS",
+      "NDA ON REQUEST",
+      "VERIFIABLE CERTIFICATE"
+    ],
+    "panelLabel": "EXAMPLE REPORT",
+    "panelCount": "PROBLEM · SEVERITY · SOLUTION",
+    "fixLabel": "SOLUTION",
+    "findings": [
+      {
+        "severity": "CRITICAL",
+        "module": "SECURITY",
+        "text": "Payment provider secret key shipped in the browser bundle",
+        "fix": "Move the key to the server and rotate it"
+      },
+      {
+        "severity": "HIGH",
+        "module": "DATA",
+        "text": "Any signed-in user can read other customers' records",
+        "fix": "Add access rules to every table and endpoint"
+      },
+      {
+        "severity": "HIGH",
+        "module": "RELIABILITY",
+        "text": "No backups configured for the production database",
+        "fix": "Schedule automatic backups and test a restore"
+      },
+      {
+        "severity": "MEDIUM",
+        "module": "SCALABILITY",
+        "text": "AI API calls with no spending limit",
+        "fix": "Set a budget cap and a rate limit per user"
+      }
+    ],
+    "panelNote": "Illustrative examples of what a report flags, not a client's results.",
+    "toolsLabel": "FOR SYSTEMS BUILT WITH TOOLS SUCH AS",
+    "riskEyebrow": "The risk",
+    "riskTitle": "It works in the demo. Production is a different test.",
+    "riskLead": "Vibe coding optimises for something that runs. The questions that decide whether a business can depend on it come later, and often nobody has asked them.",
+    "risks": [
+      {
+        "title": "Nobody has read the code",
+        "desc": "The system was accepted because it worked on screen. What it does with passwords, payments and personal data has not been reviewed by an engineer."
+      },
+      {
+        "title": "Security was not in the prompt",
+        "desc": "Keys sent to the browser, endpoints with no access checks and databases open to every signed-in user are easy to generate and invisible until someone looks."
+      },
+      {
+        "title": "There is no plan for failure",
+        "desc": "No backups, no monitoring and no way to roll back a bad release. The first real incident is also the first time anyone finds out."
+      },
+      {
+        "title": "It has never met real load",
+        "desc": "A system that is fast with ten test records can stall with real customers. Nobody knows what breaks first, or what it will cost, until usage grows."
+      }
+    ],
+    "scopeEyebrow": "What we check",
+    "scopeTitle": "Six modules, one quality gate.",
+    "scopeLead": "Everything a system built with AI needs before a business depends on it. Every audit covers the same modules, and the report has one section for each.",
+    "areas": [
+      {
+        "title": "Security",
+        "items": [
+          "Authentication and access control on every route and endpoint",
+          "Secrets, API keys and tokens in the code, its history and the client bundle",
+          "Input validation, injection and file upload handling"
+        ]
+      },
+      {
+        "title": "Data and privacy",
+        "items": [
+          "Database access rules and who can read what",
+          "Personal data: what is stored, where, and what GDPR requires of it",
+          "Backups, restores and data migrations"
+        ]
+      },
+      {
+        "title": "Scalability and performance",
+        "items": [
+          "How the system behaves under realistic load and volumes of data",
+          "Slow queries, missing indexes and what breaks first as usage grows",
+          "Usage-billed services with no spending limit, such as AI APIs"
+        ]
+      },
+      {
+        "title": "Server reliability",
+        "items": [
+          "The servers and services the system is deployed on, and how they are configured",
+          "Monitoring, logs, alerts and what happens when something fails",
+          "How a release reaches production and how it is rolled back"
+        ]
+      },
+      {
+        "title": "Code and architecture",
+        "items": [
+          "Structure, duplication and dead code",
+          "Error handling, and what happens when an external service fails",
+          "Dependencies that are outdated, vulnerable or unnecessary"
+        ]
+      },
+      {
+        "title": "Continuity",
+        "items": [
+          "Tests, and what they actually cover",
+          "Documentation, and whether another engineer could take the system over",
+          "Who owns the accounts, the domains and the code"
+        ]
+      }
+    ],
+    "stepsEyebrow": "How it works",
+    "stepsTitle": "From first call to certificate.",
+    "stepsLead": "You know what the audit covers and what it costs before it starts, and you talk to the engineer doing it.",
+    "steps": [
+      {
+        "num": "01",
+        "title": "Call",
+        "desc": "A first conversation about the system, how it was built and what worries you most.",
+        "out": "Scope and fixed quote"
+      },
+      {
+        "num": "02",
+        "title": "Audit",
+        "desc": "With read-only access, an engineer reviews every module: the code, the data and the servers it runs on.",
+        "out": "Nothing changes in your system"
+      },
+      {
+        "num": "03",
+        "title": "Report",
+        "desc": "Every problem by module, with its severity and its solution, and a session to go through it with you.",
+        "out": "Report and review session"
+      },
+      {
+        "num": "04",
+        "title": "Certification",
+        "desc": "The fixes are checked again. When the system passes the quality gate, the certificate is issued.",
+        "out": "Badge with a verifiable ID"
+      }
+    ],
+    "reportEyebrow": "The report",
+    "reportTitle": "Every problem, its severity and its solution.",
+    "reportLead": "Written for the person who decides, with the technical detail a developer or an AI coding tool needs to carry out the fixes.",
+    "deliverablesLabel": "IN THE REPORT",
+    "deliverables": [
+      "One section per module, so you see what was checked and not only what was found",
+      "A severity on every problem: critical, high, medium or low",
+      "The solution for every problem: what to change and where, ready for a developer or an AI coding tool to apply",
+      "A plain-language summary: is it safe to launch, and what must change first",
+      "A review session with the engineer who carried out the audit"
+    ],
+    "afterLabel": "AFTER THE REPORT",
+    "afterCopy": "You can apply the solutions yourself, with the report as the brief. Or we can take it from there: continue the development, deploy the system, host it and manage it, with the same engineer accountable.",
+    "afterLink": "See all services",
+    "certEyebrow": "Certification",
+    "certTitle": "Pass the quality gate. Earn the badge.",
+    "certLead": "When every module meets our requirements, the system is certified and you receive the Sousa Dev Certified badge to show customers, partners and investors.",
+    "certSpecimen": "Specimen. A real badge carries its own certificate ID and date, and links to that certificate on our website.",
+    "certPoints": [
+      {
+        "title": "One gate, the same for every system",
+        "desc": "Every module is reviewed, and every problem that blocks the gate is fixed and checked again before a certificate is issued."
+      },
+      {
+        "title": "Every certificate has its own ID and date",
+        "desc": "Both are printed on the badge and recorded in our registry with the system and the domain. The date matters: a certificate describes the system as it was audited, and software keeps changing afterwards."
+      },
+      {
+        "title": "A copied badge does not pass",
+        "desc": "Anyone can enter the ID on our website. A badge copied to another site points to a certificate issued for a different domain, or to none at all."
+      }
+    ],
+    "certLink": "Verify a certificate",
+    "founderEyebrow": "Who audits your system",
+    "founderTitle": "An engineer who builds with AI every day.",
+    "founderRole": "Founder and lead engineer, Sousa Dev",
+    "founderBio": "Henrique Sousa carries out every audit personally. Eight years of writing software, the last four with AI coding tools, means knowing what these tools do well and exactly where they cut corners. The same engineer builds, deploys and manages Sousa Dev's own products in production.",
+    "founderPhotoAlt": "Henrique Sousa, founder and lead engineer of Sousa Dev",
+    "founderFacts": [
+      {
+        "value": "8 years",
+        "label": "writing software"
+      },
+      {
+        "value": "4 years",
+        "label": "building with AI coding tools"
+      },
+      {
+        "value": "Master's degree",
+        "label": "Robotics and Intelligent Systems, University of Aveiro"
+      },
+      {
+        "value": "Bachelor's degree",
+        "label": "Computer Engineering, University of Aveiro"
+      }
+    ],
+    "founderLinkedin": "See the profile on LinkedIn",
+    "priceEyebrow": "Pricing",
+    "priceTitle": "It starts with a call.",
+    "priceLead": "Every system has a different scope, so there is no price list. One call is enough to understand what you built, how it is deployed and what you need from the audit.",
+    "pricePoints": [
+      {
+        "title": "The first call is free",
+        "desc": "It commits you to nothing, and you talk to the engineer who would carry out the audit."
+      },
+      {
+        "title": "A fixed quote, in writing",
+        "desc": "Based on the size of the system and on what each module involves. You see it before any work starts."
+      },
+      {
+        "title": "No surprises",
+        "desc": "Nothing begins until you accept the quote, and the price does not change during the audit."
+      }
+    ],
+    "callTitle": "Request or book a call",
+    "callCopy": "Leave your details and we arrange a time, or reach us directly on the channel you prefer.",
+    "callBook": "Book a call",
+    "callDirect": "OR CONTACT US DIRECTLY",
+    "faqTitle": "Questions about the audit",
+    "faq": [
+      {
+        "q": "Is software built with AI a problem in itself?",
+        "a": "No. AI coding tools are a fast and legitimate way to get a working product. The risk is in putting something in front of customers that nobody has reviewed. The audit tells you what stands between what you have and a system you can run a business on."
+      },
+      {
+        "q": "Is the audit only for software built with AI?",
+        "a": "No. The same modules and the same quality gate apply to any software, however it was written. Systems built with AI coding tools are simply where an audit is most often missing."
+      },
+      {
+        "q": "Do you need access to our code?",
+        "a": "Yes: read-only access to the repository and, where relevant, to the hosting and database consoles. We can sign an NDA before you share anything."
+      },
+      {
+        "q": "What if the system does not pass the quality gate?",
+        "a": "You still receive the full report. Apply the solutions to the blocking problems, yourself or with us, and we check them again. The certificate is issued when the gate is passed."
+      },
+      {
+        "q": "Can someone copy the Certified badge?",
+        "a": "They can copy the image, not the certificate. Every certificate has a unique ID in our registry at sousadev.com/verify, tied to the system and the domain it was issued for. A copied badge fails that check."
+      },
+      {
+        "q": "Will you tell us to rewrite everything?",
+        "a": "That is not where we start. The report says what can stay, what must change before launch and what can wait. If a part of the system is cheaper to rebuild than to repair, we say so and explain why."
+      },
+      {
+        "q": "We are not technical. Will we understand the report?",
+        "a": "Yes. It opens with a plain-language summary and a clear recommendation. The technical detail follows, written so that a developer or an AI coding tool can act on it."
+      },
+      {
+        "q": "Can you fix what you find?",
+        "a": "Yes. If you want us to, the fixes are scoped and quoted as a fixed-price piece of work. We can also take on deployment, hosting and ongoing management."
+      },
+      {
+        "q": "The system is already live. Is it too late?",
+        "a": "No. On a live system the audit starts with whatever puts your customers and their data at risk today, so the urgent problems are the first ones you hear about."
+      }
+    ],
+    "ctaTitle": "Start with a call.",
+    "ctaSub": "Tell us what the system does, which tools built it and when suits you for a call. Your message goes straight to the lead engineer, not to a sales inbox.",
+    "formMsg": "What did you build?",
+    "formMsgPlaceholder": "What the system does, which tools built it and when suits you for a call.",
+    "promoTag": "NEW",
+    "promoTitle": "Built with AI? Have it audited and certified.",
+    "promoDesc": "An audit of security, scalability, server reliability, data and code for systems built with AI coding tools, with a verifiable certificate when it passes.",
+    "promoLink": "See the vibe code audit"
+  },
+  "verify": {
+    "eyebrow": "Certificate registry",
+    "title": "Verify a certificate.",
+    "sub": "Every Sousa Dev Certified badge carries the ID of its certificate. Enter it here to see the system and the domain it was issued for.",
+    "idLabel": "Certificate ID",
+    "idHint": "It has the form SD-2026-XXXX and is printed on the badge.",
+    "submit": "Verify",
+    "checking": "Checking",
+    "errFormat": "That does not look like a certificate ID. It has the form SD-2026-XXXX.",
+    "notFound": "There is no certificate with this ID. A badge showing it is not valid.",
+    "errNetwork": "The registry could not be reached. Please try again.",
+    "noScript": "With JavaScript off, open sousadev.com/verify/ followed by the ID in lower case.",
+    "howTitle": "How verification works",
+    "how": [
+      {
+        "title": "One ID per certificate",
+        "desc": "A certificate is issued when a system passes every module of our quality gate. Its ID is unique and is never reused."
+      },
+      {
+        "title": "Tied to a system and a domain",
+        "desc": "The certificate page shows the system and the domain it was issued for, and the date. It applies to nothing else."
+      },
+      {
+        "title": "A copied badge fails here",
+        "desc": "A badge on a different domain, or with an ID this page does not recognise, is not a Sousa Dev certificate."
+      }
+    ],
+    "auditLink": "About the audit and the certification",
+    "certHeading": "Certificate {id}",
+    "validLabel": "VALID CERTIFICATE",
+    "revokedLabel": "REVOKED CERTIFICATE",
+    "fieldId": "Certificate ID",
+    "fieldSystem": "System",
+    "fieldDomain": "Issued for",
+    "fieldIssued": "Issued on",
+    "fieldStatus": "Status",
+    "statusValid": "Valid",
+    "statusRevoked": "Revoked",
+    "validCopy": "This system passed every module of the Sousa Dev quality gate on the date shown.",
+    "domainNote": "This certificate applies only to the system and the domain shown here. A badge displayed on any other website is not covered by it.",
+    "revokedNote": "This certificate has been revoked and no longer applies. A badge showing this ID is not valid.",
+    "back": "Verify another certificate"
+  },
+  "badge": {
+    "title": "CERTIFIED",
+    "checks": "SECURITY · SCALABILITY · RELIABILITY",
+    "ringTop": "AUDITED SOFTWARE",
+    "ringBottom": "QUALITY GATE PASSED",
+    "issued": "ISSUED",
+    "alt": "Sousa Dev Certified badge, certificate {id}, issued {date}",
+    "altSpecimen": "Specimen of the Sousa Dev Certified badge"
+  },
   "contact": {
     "title": "Tell us what you need to build.",
     "sub": "Send a few lines about the problem. Your message goes straight to the lead engineer, not to a sales inbox.",
@@ -325,6 +651,14 @@
     "blog": {
       "title": "Blog, Sousa Dev",
       "description": "Notes on building, deploying and running software, written by the engineers doing the work."
+    },
+    "audit": {
+      "title": "Vibe code audit and certification for AI-built software, Sousa Dev",
+      "description": "Sousa Dev audits software built with AI coding tools: security, scalability, server reliability, data and code. You get every problem with its severity and solution, and a verifiable certificate when it passes."
+    },
+    "verify": {
+      "title": "Verify a certificate, Sousa Dev",
+      "description": "Check a Sousa Dev Certified badge. Every certificate has a unique ID tied to the system and the domain it was issued for."
     },
     "contact": {
       "title": "Request a proposal, Sousa Dev",

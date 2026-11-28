@@ -1,0 +1,132 @@
+---
+import Eyebrow from '../Eyebrow.astro';
+import Badge from '../Badge.astro';
+import CTABlock from '../CTABlock.astro';
+import { useTranslations, fill, formatDate, type Locale } from '../../lib/i18n';
+import { path } from '../../lib/routes';
+import type { Certificate } from '../../lib/certifications';
+
+interface Props {
+  locale: Locale;
+  certificate: Certificate;
+}
+
+const { locale, certificate } = Astro.props;
+const t = useTranslations(locale);
+const valid = certificate.status === 'valid';
+const issued = formatDate(new Date(`${certificate.issued}T00:00:00Z`), locale);
+---
+
+<section class="intro">
+  <div class="texture"></div>
+  <div class="container intro__inner">
+    <Eyebrow>{t.verify.eyebrow}</Eyebrow>
+    <h1 class="intro__title">{fill(t.verify.certHeading, { id: certificate.id })}</h1>
+    <p class:list={['state', valid ? 'state--valid' : 'state--revoked']}>
+      {valid ? t.verify.validLabel : t.verify.revokedLabel}
+    </p>
+    <p class="lead">{valid ? t.verify.validCopy : t.verify.revokedNote}</p>
+  </div>
+</section>
+
+<section class="section section--rule" aria-labelledby="record-heading">
+  <div class="container record">
+    <h2 class="visually-hidden" id="record-heading">{fill(t.verify.certHeading, { id: certificate.id })}</h2>
+    <dl class="record__list">
+      <div class="record__row">
+        <dt class="label label--sm">{t.verify.fieldId}</dt>
+        <dd class="record__mono">{certificate.id}</dd>
+      </div>
+      <div class="record__row">
+        <dt class="label label--sm">{t.verify.fieldSystem}</dt>
+        <dd>{certificate.system}</dd>
+      </div>
+      <div class="record__row">
+        <dt class="label label--sm">{t.verify.fieldDomain}</dt>
+        <dd class="record__mono">{certificate.domain}</dd>
+      </div>
+      <div class="record__row">
+        <dt class="label label--sm">{t.verify.fieldIssued}</dt>
+        <dd>{issued}</dd>
+      </div>
+      <div class="record__row">
+        <dt class="label label--sm">{t.verify.fieldStatus}</dt>
+        <dd>{valid ? t.verify.statusValid : t.verify.statusRevoked}</dd>
+      </div>
+    </dl>
+    <div class="record__side">
+      {valid && <Badge locale={locale} id={certificate.id} issued={certificate.issued} />}
+      <p class="record__note">{t.verify.domainNote}</p>
+      <a class="record__link" href={path(locale, 'verify')}>{t.verify.back} <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<CTABlock locale={locale} />
+
+<style>
+  .intro { position: relative; overflow: hidden; }
+  .intro__inner {
+    position: relative;
+    padding-block: var(--s-9) var(--s-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+  }
+  .intro__title { font-size: var(--text-h2); overflow-wrap: anywhere; }
+  .intro__inner .lead { max-width: 640px; }
+
+  .state {
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label-sm);
+    padding: 6px 14px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--status-live-border);
+    color: var(--signal);
+  }
+  .state--revoked { border-color: var(--status-dev-border); color: var(--amber-on-ink); }
+
+  .record {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--s-9);
+    align-items: start;
+  }
+
+  .record__list { display: flex; flex-direction: column; }
+  .record__row {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: var(--s-4);
+    align-items: baseline;
+    padding-block: var(--s-4);
+    border-top: 1px solid var(--rule);
+  }
+  .record__row:last-child { border-bottom: 1px solid var(--rule); }
+  .record__row dd { margin: 0; font-size: var(--text-lead-section); overflow-wrap: anywhere; }
+  .record__mono { font-family: var(--font-mono); letter-spacing: 0.04em; }
+
+  .record__side { display: flex; flex-direction: column; gap: var(--s-5); }
+  .record__note { color: var(--body-dark); font-size: var(--text-ui); }
+  .record__link {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: var(--tap-min);
+    font-weight: 600;
+    font-size: var(--text-ui);
+    color: var(--signal);
+  }
+
+  @media (max-width: 1023px) {
+    .record { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
+  }
+
+  @media (max-width: 639px) {
+    .intro__inner { padding-block: var(--s-7); }
+    .record__row { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
+  }
+</style>

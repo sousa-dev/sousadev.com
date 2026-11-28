@@ -1,6 +1,7 @@
 ---
 import Eyebrow from '../Eyebrow.astro';
 import CTABlock from '../CTABlock.astro';
+import AuditPromo from '../AuditPromo.astro';
 import { useTranslations, type Locale } from '../../lib/i18n';
 import { services } from '../../lib/services';
 
@@ -30,6 +31,12 @@ const t = useTranslations(locale);
             </li>
           ))
         }
+        <li>
+          <a href="#vibe-code-audit" class="intro__jump-new">
+            <span class="intro__jump-num">{t.audit.promoTag}</span>
+            {t.nav.audit}
+          </a>
+        </li>
       </ul>
     </nav>
   </div>
@@ -66,6 +73,13 @@ const t = useTranslations(locale);
     </section>
   ))
 }
+
+<section class="service-section audit" id="vibe-code-audit" aria-labelledby="vibe-code-audit-heading">
+  <div class="container audit__inner">
+    <h2 class="visually-hidden" id="vibe-code-audit-heading">{t.nav.audit}</h2>
+    <AuditPromo locale={locale} location="services" />
+  </div>
+</section>
 
 <section class="section section--rule runs">
   <div class="container">
@@ -160,6 +174,9 @@ const t = useTranslations(locale);
     background: var(--green);
   }
 
+  .intro__jump .intro__jump-new { border-color: var(--status-live-border); }
+  .audit__inner { padding-block: var(--s-9); }
+
   .runs__label { margin-bottom: var(--s-3); }
 
   @media (max-width: 1023px) {
@@ -169,6 +186,7 @@ const t = useTranslations(locale);
   @media (max-width: 639px) {
     .intro__inner { padding-block: var(--s-7) var(--s-7); }
     .service-section__inner { padding-block: var(--section-pad-mobile); }
+    .audit__inner { padding-block: var(--section-pad-mobile); }
     .service-section__lists { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
   }
 </style>

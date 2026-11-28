@@ -3,14 +3,25 @@ import Button from './Button.astro';
 import Logo from './Logo.astro';
 import { useTranslations, type Locale } from '../lib/i18n';
 
+/**
+ * Wording a landing page may replace so the form asks for what that page is
+ * selling. The field names and the server contract never change.
+ */
+export interface FormLabels {
+  submit?: string;
+  msg?: string;
+  msgPlaceholder?: string;
+}
+
 interface Props {
   locale: Locale;
   /** Unique per page: the contact page and a CTA block never share ids. */
   id?: string;
   variant?: 'card' | 'page';
+  labels?: FormLabels;
 }
 
-const { locale, id = 'proposal', variant = 'card' } = Astro.props;
+const { locale, id = 'proposal', variant = 'card', labels = {} } = Astro.props;
 const t = useTranslations(locale);
 const f = (name: string) => `${id}-${name}`;
 // Public by design; set in .env at build time. Without it the widget is
@@ -94,14 +105,14 @@ const formStrings = JSON.stringify({
   </div>
 
   <div class="form__field">
-    <label for={f('message')}>{t.contact.msg}</label>
+    <label for={f('message')}>{labels.msg ?? t.contact.msg}</label>
     <textarea
       id={f('message')}
       name="message"
       required
       rows={variant === 'page' ? 6 : 3}
       maxlength="4000"
-      placeholder={t.contact.msgPlaceholder}
+      placeholder={labels.msgPlaceholder ?? t.contact.msgPlaceholder}
       aria-describedby={f('message-error')}></textarea>
     <p class="form__error" id={f('message-error')} data-error-for="message"></p>
   </div>
@@ -116,7 +127,7 @@ const formStrings = JSON.stringify({
     />
   )}
 
-  <Button type="submit" size="lg" block class="form__submit">{t.contact.submit}</Button>
+  <Button type="submit" size="lg" block class="form__submit">{labels.submit ?? t.contact.submit}</Button>
 
   <p class="form__note label label--sm">{t.contact.note}</p>
 

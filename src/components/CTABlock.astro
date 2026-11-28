@@ -1,6 +1,6 @@
 ---
 import Button from './Button.astro';
-import ProposalForm from './ProposalForm.astro';
+import ProposalForm, { type FormLabels } from './ProposalForm.astro';
 import { useTranslations, type Locale } from '../lib/i18n';
 import { path } from '../lib/routes';
 
@@ -13,9 +13,14 @@ interface Props {
    */
   mode?: 'auto' | 'form';
   id?: string;
+  /** Page-specific heading and lead. Default to the shared proposal copy. */
+  title?: string;
+  lead?: string;
+  /** Page-specific form wording, passed through to ProposalForm. */
+  form?: FormLabels;
 }
 
-const { locale, mode = 'auto', id = 'proposal' } = Astro.props;
+const { locale, mode = 'auto', id = 'proposal', title, lead, form } = Astro.props;
 const t = useTranslations(locale);
 const headingId = `${id}-heading`;
 ---
@@ -25,11 +30,11 @@ const headingId = `${id}-heading`;
     <div class="cta__block">
       <div class="texture texture--cta"></div>
       <div class="cta__text">
-        <h2 class="cta__title" id={headingId}>{t.contact.title}</h2>
-        <p class="cta__lead">{t.contact.sub}</p>
+        <h2 class="cta__title" id={headingId}>{title ?? t.contact.title}</h2>
+        <p class="cta__lead">{lead ?? t.contact.sub}</p>
       </div>
       <div class:list={['cta__form', mode === 'form' && 'cta__form--always']}>
-        <ProposalForm locale={locale} id={id} />
+        <ProposalForm locale={locale} id={id} labels={form} />
       </div>
       {
         mode === 'auto' && (

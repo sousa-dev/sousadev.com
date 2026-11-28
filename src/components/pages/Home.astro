@@ -6,6 +6,7 @@ import ServiceCard from '../ServiceCard.astro';
 import ProcessStep from '../ProcessStep.astro';
 import ProductGrid from '../ProductGrid.astro';
 import CTABlock from '../CTABlock.astro';
+import AuditPromo from '../AuditPromo.astro';
 import Eyebrow from '../Eyebrow.astro';
 import { useTranslations, type Locale } from '../../lib/i18n';
 import { services } from '../../lib/services';
@@ -33,6 +34,9 @@ const t = useTranslations(locale);
     />
     <div class="cards">
       {services.map((service) => <ServiceCard locale={locale} service={service} />)}
+    </div>
+    <div class="services__promo">
+      <AuditPromo locale={locale} location="home" />
     </div>
   </div>
 </section>
@@ -98,6 +102,8 @@ const t = useTranslations(locale);
     border-radius: var(--r-xl);
     overflow: hidden;
   }
+
+  .services__promo { margin-top: var(--s-5); }
 
   .steps {
     display: grid;

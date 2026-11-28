@@ -120,6 +120,25 @@ for (const product of products) {
   }
 }
 
+// Certificate registry behind the Sousa Dev Certified badge. An ID that is
+// malformed or used twice would make a badge unverifiable or ambiguous.
+const certificates = await read('src/content/certifications.json');
+const CERTIFICATE_ID = /^SD-\d{4}-[A-Z0-9]{4}$/;
+const seenCertificates = new Set();
+if (!Array.isArray(certificates)) problems.push('certifications.json must be an array');
+for (const certificate of Array.isArray(certificates) ? certificates : []) {
+  const label = `certificate ${certificate.id ?? '(no id)'}`;
+  if (!CERTIFICATE_ID.test(certificate.id ?? '')) problems.push(`${label} must have an id of the form SD-2026-XXXX, upper case`);
+  if (seenCertificates.has(certificate.id)) problems.push(`${label} is listed twice; an ID is never reused`);
+  seenCertificates.add(certificate.id);
+  if (!certificate.system?.trim()) problems.push(`${label} is missing the system name`);
+  if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(certificate.domain ?? '')) problems.push(`${label} needs a bare domain, such as example.com`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(certificate.issued ?? '') || Number.isNaN(Date.parse(certificate.issued))) {
+    problems.push(`${label} needs an issued date as YYYY-MM-DD`);
+  }
+  if (!['valid', 'revoked'].includes(certificate.status)) problems.push(`${label} status must be valid or revoked`);
+}
+
 // Unused dictionary keys: a warning, not a failure.
 async function* walk(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {

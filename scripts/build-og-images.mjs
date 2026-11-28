@@ -51,6 +51,8 @@ const ROUTES = [
   { key: 'products', heading: (t) => t.products.title, eyebrow: (t) => t.products.eyebrow },
   { key: 'about', heading: (t) => t.about.title, eyebrow: (t) => t.about.eyebrow },
   { key: 'blog', heading: (t) => t.blog.title, eyebrow: (t) => t.blog.eyebrow },
+  { key: 'audit', heading: (t) => `${t.audit.title1} ${t.audit.title2}`, eyebrow: (t) => t.audit.eyebrow },
+  { key: 'verify', heading: (t) => t.verify.title, eyebrow: (t) => t.verify.eyebrow },
   { key: 'contact', heading: (t) => t.contact.title, eyebrow: (t) => t.contact.pageTitle },
   { key: 'privacy', heading: (t) => t.privacy.title, eyebrow: (t) => t.privacy.title },
 ];

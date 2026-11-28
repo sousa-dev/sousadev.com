@@ -18,6 +18,8 @@ const PAGES = [
   ['home-pt', '/pt'],
   ['products-en', '/products'],
   ['contact-en', '/contact'],
+  ['audit-en', '/vibe-code-audit'],
+  ['audit-pt', '/pt/vibe-code-audit'],
 ];
 
 const server = await serveDist(4324);

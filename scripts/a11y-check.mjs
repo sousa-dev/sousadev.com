@@ -9,7 +9,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { launch, serveDist } from './browser-lib.mjs';
 
-const ROUTES = ['', 'services', 'process', 'products', 'about', 'blog', 'contact', 'privacy', '404'];
+const ROUTES = ['', 'services', 'process', 'products', 'about', 'blog', 'vibe-code-audit', 'verify', 'contact', 'privacy', '404'];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 const server = await serveDist(4323);

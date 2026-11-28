@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import Audit from '../../components/pages/Audit.astro';
+import { useTranslations } from '../../lib/i18n';
+import { auditStructuredData } from '../../lib/audit';
+
+const locale = 'pt' as const;
+const t = useTranslations(locale);
+---
+
+<Base
+  locale={locale}
+  route="audit"
+  title={t.seo.audit.title}
+  description={t.seo.audit.description}
+  structuredData={auditStructuredData(locale)}
+>
+  <Audit locale={locale} />
+</Base>

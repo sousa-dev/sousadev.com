@@ -24,6 +24,7 @@ Preserve the supplied `lda/` files during implementation. Copy the selected asse
 - Preserve product names and domains. Translate service titles and other user-facing copy in Portuguese, including “Custom Software Solutions” as “Soluções de Software à Medida”. Never translate URLs or guess new product statuses.
 - Never publish placeholder client logos, fake screenshots, placeholder NIF or illustrative brand-guide metrics. LogoRow shows every image in `src/assets/companies/`, generated from the originals in `assets/companies/` by `npm run logos`, and hides itself below four. Only add a logo for a real, owner-approved relationship, and keep the label at "partners and collaborations": the set includes research partners, conferences and a supplier, so it must never be presented as a client list.
 - The handoff contains six products, four marked `live`. Derive any live count from data; omit an unverified claim rather than asserting six live products.
+- `/vibe-code-audit` is the one page that presents Henrique Sousa's own background, at the owner's request. Keep it in the third person and limited to owner-supplied facts. `src/content/certifications.json` is the public certificate registry: add a record only for a system that really passed the audit, never reuse or delete an ID, and never show a real-looking ID on the badge specimen.
 - References include customer “team” language. Do not ban that word indiscriminately; the restriction is on claims about Sousa Dev's size or staffing.
 
 ## Implementation guardrails

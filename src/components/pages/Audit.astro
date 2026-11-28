@@ -1,0 +1,892 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Button from '../Button.astro';
+import Eyebrow from '../Eyebrow.astro';
+import SectionHead from '../SectionHead.astro';
+import ProcessStep from '../ProcessStep.astro';
+import Badge from '../Badge.astro';
+import Faq from '../Faq.astro';
+import CTABlock from '../CTABlock.astro';
+import { useTranslations, type Locale } from '../../lib/i18n';
+import { path } from '../../lib/routes';
+import { AUDIT_TOOLS, AUDIT_BOOKING_URL } from '../../lib/audit';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const phoneDigits = t.common.phone.replace(/\s/g, '');
+
+/*
+ * The founder photo is whatever approved image sits in src/assets/founder/.
+ * With none there, the section runs as text only: no placeholder portrait.
+ */
+const founderPhotos = import.meta.glob<{ default: ImageMetadata }>(
+  '../../assets/founder/*.{jpg,jpeg,png,webp}',
+  { eager: true },
+);
+const founderPhoto = Object.keys(founderPhotos)
+  .sort()
+  .map((file) => founderPhotos[file]?.default)[0];
+
+/*
+ * Visual weight of each example finding, in the order the dictionaries list
+ * them. The translated severity word is the content; this only picks the chip
+ * style, so it lives here rather than in both language files.
+ */
+const LEVELS = ['critical', 'high', 'high', 'medium'] as const;
+const findings = t.audit.findings.map((finding, index) => ({
+  ...finding,
+  level: LEVELS[index] ?? 'medium',
+}));
+---
+
+<section class="hero">
+  <div class="texture"></div>
+  <div class="container hero__inner">
+    <div class="hero__text">
+      <Eyebrow>{t.audit.eyebrow}</Eyebrow>
+      <h1 class="hero__title">
+        {t.audit.title1} <span class="hero__title-accent">{t.audit.title2}</span>
+      </h1>
+      <p class="hero__sub lead">{t.audit.sub}</p>
+      <div class="hero__actions">
+        <Button href="#proposal" size="lg" data-umami-event="audit-cta" data-umami-event-location="hero">
+          {t.audit.primary}
+        </Button>
+        <Button href="#scope" variant="secondary" size="lg">{t.audit.secondary}</Button>
+      </div>
+      <ul class="hero__meta">
+        {t.audit.meta.map((item) => <li class="label label--sm">{item}</li>)}
+      </ul>
+    </div>
+
+    <!--
+      An illustration of the deliverable, labelled as an example in the panel
+      itself: these are not results from a real client's system.
+    -->
+    <figure class="report">
+      <div class="report__head">
+        <span class="label label--sm">{t.audit.panelLabel}</span>
+        <span class="report__count">{t.audit.panelCount}</span>
+      </div>
+      <ol class="report__list">
+        {
+          findings.map((finding) => (
+            <li class="report__item">
+              <div class="report__tags">
+                <span class:list={['report__sev', `report__sev--${finding.level}`]}>{finding.severity}</span>
+                <span class="report__module">{finding.module}</span>
+              </div>
+              <p class="report__text">{finding.text}</p>
+              <p class="report__fix">
+                <span class="report__fix-label">{t.audit.fixLabel}</span>
+                {finding.fix}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+      <figcaption class="report__note">{t.audit.panelNote}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="tools" aria-labelledby="tools-heading">
+  <div class="container tools__inner">
+    <h2 class="label label--sm" id="tools-heading">{t.audit.toolsLabel}</h2>
+    <ul class="tools__list">
+      {AUDIT_TOOLS.map((tool) => <li>{tool}</li>)}
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="risk-heading">
+  <div class="container">
+    <SectionHead
+      num="01"
+      eyebrow={t.audit.riskEyebrow}
+      title={t.audit.riskTitle}
+      lead={t.audit.riskLead}
+      id="risk-heading"
+    />
+    <div class="risks">
+      {
+        t.audit.risks.map((risk) => (
+          <div class="risk">
+            <h3 class="risk__title">{risk.title}</h3>
+            <p class="risk__desc">{risk.desc}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section band" id="scope" aria-labelledby="scope-heading">
+  <div class="container">
+    <SectionHead
+      num="02"
+      eyebrow={t.audit.scopeEyebrow}
+      title={t.audit.scopeTitle}
+      lead={t.audit.scopeLead}
+      id="scope-heading"
+    />
+    <div class="areas">
+      {
+        t.audit.areas.map((area, index) => (
+          <div class="area">
+            <span class="area__num">{String(index + 1).padStart(2, '0')}</span>
+            <h3 class="area__title">{area.title}</h3>
+            <ul class="ticks">
+              {area.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section on-paper" aria-labelledby="steps-heading">
+  <div class="container">
+    <SectionHead
+      num="03"
+      eyebrow={t.audit.stepsEyebrow}
+      title={t.audit.stepsTitle}
+      lead={t.audit.stepsLead}
+      variant="paper"
+      id="steps-heading"
+    />
+    <div class="steps">
+      {
+        t.audit.steps.map((step, index) => (
+          <ProcessStep num={step.num} title={step.title} desc={step.desc} out={step.out} first={index === 0} />
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="report-heading">
+  <div class="container split">
+    <div class="split__head">
+      <Eyebrow num="04">{t.audit.reportEyebrow}</Eyebrow>
+      <h2 id="report-heading">{t.audit.reportTitle}</h2>
+      <p class="lead">{t.audit.reportLead}</p>
+    </div>
+    <div class="split__body">
+      <div>
+        <h3 class="label label--sm">{t.audit.deliverablesLabel}</h3>
+        <ul class="ticks ticks--lg">
+          {t.audit.deliverables.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div class="after">
+        <h3 class="label label--sm">{t.audit.afterLabel}</h3>
+        <p>{t.audit.afterCopy}</p>
+        <a class="arrow-link" href={path(locale, 'services')}>{t.audit.afterLink} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section band" id="certification" aria-labelledby="cert-heading">
+  <div class="container">
+    <SectionHead
+      num="05"
+      eyebrow={t.audit.certEyebrow}
+      title={t.audit.certTitle}
+      lead={t.audit.certLead}
+      id="cert-heading"
+    />
+    <div class="cert">
+      <figure class="cert__plate">
+        <Badge locale={locale} />
+        <figcaption>{t.audit.certSpecimen}</figcaption>
+      </figure>
+      <div class="cert__body">
+        <ol class="points">
+          {
+            t.audit.certPoints.map((point) => (
+              <li class="point">
+                <h3 class="point__title">{point.title}</h3>
+                <p class="point__desc">{point.desc}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <a
+          class="arrow-link"
+          href={path(locale, 'verify')}
+          data-umami-event="audit-verify-click"
+          data-umami-event-location="certification"
+        >
+          {t.audit.certLink} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="who" aria-labelledby="founder-heading">
+  <div class:list={['container', 'founder', !founderPhoto && 'founder--text']}>
+    {
+      founderPhoto && (
+        <div class="founder__photo">
+          <Image
+            src={founderPhoto}
+            alt={t.audit.founderPhotoAlt}
+            widths={[440, Math.min(880, founderPhoto.width)]}
+            sizes="(max-width: 639px) 100vw, 440px"
+            loading="lazy"
+          />
+        </div>
+      )
+    }
+    <div class="founder__body">
+      <Eyebrow num="06">{t.audit.founderEyebrow}</Eyebrow>
+      <h2 id="founder-heading">{t.audit.founderTitle}</h2>
+      <div class="founder__id">
+        <h3 class="founder__name">{t.about.founderName}</h3>
+        <p class="label label--sm">{t.audit.founderRole}</p>
+      </div>
+      <p class="lead">{t.audit.founderBio}</p>
+      <dl class="facts">
+        {
+          t.audit.founderFacts.map((fact) => (
+            <div class="fact">
+              <dt class="fact__value">{fact.value}</dt>
+              <dd class="fact__label">{fact.label}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="founder__actions">
+        <Button
+          href="https://www.linkedin.com/in/henriquecsousa/"
+          variant="secondary"
+          external
+          data-umami-event="contact-click"
+          data-umami-event-method="linkedin"
+          data-umami-event-location="audit-founder"
+        >
+          {t.audit.founderLinkedin}<span class="visually-hidden"> ({t.common.externalLink})</span>
+        </Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section on-paper" id="pricing" aria-labelledby="price-heading">
+  <div class="container">
+    <SectionHead
+      num="07"
+      eyebrow={t.audit.priceEyebrow}
+      title={t.audit.priceTitle}
+      lead={t.audit.priceLead}
+      variant="paper"
+      id="price-heading"
+    />
+    <div class="price">
+      <ol class="points points--paper">
+        {
+          t.audit.pricePoints.map((point) => (
+            <li class="point">
+              <h3 class="point__title">{point.title}</h3>
+              <p class="point__desc">{point.desc}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="call">
+        <h3 class="call__title">{t.audit.callTitle}</h3>
+        <p class="call__copy">{t.audit.callCopy}</p>
+        <div class="call__actions">
+          <Button href="#proposal" size="lg" block data-umami-event="audit-cta" data-umami-event-location="pricing">
+            {t.audit.primary}
+          </Button>
+          {
+            AUDIT_BOOKING_URL && (
+              <Button
+                href={AUDIT_BOOKING_URL}
+                variant="secondary"
+                size="lg"
+                block
+                external
+                data-umami-event="audit-book"
+                data-umami-event-location="pricing"
+              >
+                {t.audit.callBook}<span class="visually-hidden"> ({t.common.externalLink})</span>
+              </Button>
+            )
+          }
+        </div>
+        <p class="call__direct label label--sm">{t.audit.callDirect}</p>
+        <ul class="call__links">
+          <li>
+            <a href={`tel:${phoneDigits}`} data-umami-event="contact-click" data-umami-event-method="phone" data-umami-event-location="audit-pricing">
+              {t.common.phone}
+            </a>
+          </li>
+          <li>
+            <a href={`https://wa.me/${phoneDigits.slice(1)}`} target="_blank" rel="noopener" data-umami-event="contact-click" data-umami-event-method="whatsapp" data-umami-event-location="audit-pricing">
+              {t.common.whatsapp}<span class="visually-hidden"> ({t.common.externalLink})</span>
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${t.common.email}`} data-umami-event="contact-click" data-umami-event-method="email" data-umami-event-location="audit-pricing">
+              {t.common.email}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq" aria-labelledby="faq-heading">
+  <div class="container">
+    <SectionHead eyebrow={t.process.faqEyebrow} title={t.audit.faqTitle} id="faq-heading" />
+    <Faq items={t.audit.faq} />
+  </div>
+</section>
+
+<!--
+  Form mode at every width: this is a landing page, so a mobile visitor asks
+  for the call here instead of being passed on to the contact page.
+-->
+<CTABlock
+  locale={locale}
+  mode="form"
+  id="audit-proposal"
+  title={t.audit.ctaTitle}
+  lead={t.audit.ctaSub}
+  form={{ submit: t.audit.primary, msg: t.audit.formMsg, msgPlaceholder: t.audit.formMsgPlaceholder }}
+/>
+
+<style>
+  /* ---------- hero ---------- */
+  .hero { position: relative; overflow: hidden; }
+
+  .hero__inner {
+    position: relative;
+    padding-block: var(--s-10) 96px;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--s-9);
+    align-items: center;
+  }
+
+  .hero__text {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .hero__title { margin: 0; }
+  .hero__title-accent { color: var(--green); }
+  .hero__sub { max-width: 600px; }
+
+  .hero__actions {
+    display: flex;
+    gap: var(--s-3);
+    flex-wrap: wrap;
+    padding-top: var(--s-1);
+  }
+
+  .hero__meta {
+    list-style: none;
+    padding: var(--s-5) 0 0;
+    margin-top: var(--s-2);
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) 28px;
+  }
+
+  /* ---------- example report panel ---------- */
+  .report {
+    background: var(--graphite);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  .report__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-3);
+  }
+
+  .report__count {
+    font-family: var(--font-mono);
+    font-size: var(--text-label-sm);
+    letter-spacing: 0.1em;
+    color: var(--signal);
+  }
+
+  .report__list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .report__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding-block: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .report__tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-label-sm);
+    line-height: 1.4;
+  }
+
+  .report__sev {
+    letter-spacing: 0.08em;
+    padding: 2px 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-pill);
+    color: var(--body-dark);
+  }
+  .report__sev--critical {
+    background: var(--amber-on-ink);
+    border-color: var(--amber-on-ink);
+    color: var(--ink);
+  }
+  .report__sev--high {
+    border-color: var(--amber-on-ink);
+    color: var(--amber-on-ink);
+  }
+
+  .report__module {
+    letter-spacing: var(--track-label-sm);
+    color: var(--label-dark);
+  }
+
+  .report__text {
+    font-size: var(--text-ui);
+    line-height: var(--leading-tight);
+    color: var(--text-on-ink);
+  }
+
+  .report__fix {
+    font-size: var(--text-small);
+    line-height: var(--leading-tight);
+    color: var(--body-dark);
+  }
+
+  .report__fix-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label-sm);
+    letter-spacing: 0.08em;
+    color: var(--signal);
+    margin-right: var(--s-2);
+  }
+
+  .report__note {
+    font-size: var(--text-label);
+    line-height: var(--leading-tight);
+    color: var(--label-dark);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ---------- tools strip ---------- */
+  .tools { border-block: 1px solid var(--rule); }
+
+  .tools__inner {
+    padding-block: var(--s-6);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-3) var(--s-7);
+  }
+
+  .tools__list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-6);
+    font-family: var(--font-display);
+    font-size: var(--text-lead-section);
+    font-weight: 500;
+    color: var(--body-dark);
+  }
+
+  /* ---------- shared pieces ---------- */
+  .band {
+    background: var(--graphite);
+    border-block: 1px solid var(--rule);
+  }
+
+  #scope, #certification, #who, #pricing, #faq { scroll-margin-top: var(--nav-h); }
+
+  .ticks {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--s-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    font-size: var(--text-ui);
+    color: var(--body-dark);
+  }
+  .ticks li { padding-left: var(--s-4); position: relative; }
+  .ticks li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 6px;
+    height: 2px;
+    background: var(--green);
+  }
+  .ticks--lg {
+    margin-top: var(--s-4);
+    gap: var(--s-4);
+    font-size: var(--text-body);
+    color: var(--text-on-ink);
+  }
+  .ticks--lg li { padding-left: var(--s-5); }
+  .ticks--lg li::before { width: 10px; top: 0.75em; }
+
+  .arrow-link {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: var(--tap-min);
+    font-weight: 600;
+    font-size: var(--text-ui);
+    color: var(--signal);
+  }
+  .arrow-link:hover { color: var(--text-on-ink); }
+
+  .points {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .point {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding-block: var(--s-5);
+    border-top: 1px solid var(--border-strong);
+  }
+  .point:first-child { border-top-color: var(--green); border-top-width: 2px; }
+  .point__title { font-size: var(--text-card-title); line-height: 1.2; }
+  .point__desc { color: var(--body-dark); font-size: var(--text-ui); }
+
+  .points--paper .point { border-top-color: var(--paper-border-strong); }
+  .points--paper .point:first-child { border-top-color: var(--ink); }
+  .points--paper .point__desc { color: var(--body-light); }
+
+  /* ---------- 01 risk ---------- */
+  .risks {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    overflow: hidden;
+  }
+
+  .risk {
+    background: var(--ink);
+    padding: var(--s-7) 28px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  .risk__title {
+    font-size: var(--text-card-title);
+    line-height: 1.2;
+  }
+
+  .risk__desc {
+    color: var(--body-dark);
+    font-size: var(--text-ui);
+  }
+
+  /* ---------- 02 scope ---------- */
+  .areas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-5);
+  }
+
+  .area {
+    background: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .area__num {
+    font-family: var(--font-mono);
+    font-size: var(--text-label-sm);
+    letter-spacing: var(--track-label-sm);
+    color: var(--signal);
+  }
+
+  .area__title {
+    font-size: var(--text-card-title);
+    line-height: 1.2;
+  }
+
+  /* ---------- 03 steps ---------- */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-6);
+  }
+
+  /* ---------- 04 report ---------- */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--s-9);
+    align-items: start;
+  }
+
+  .split__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+  .split__head .lead { font-size: var(--text-lead-section); }
+
+  .split__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-8);
+  }
+
+  .after {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding-top: var(--s-7);
+    border-top: 1px solid var(--rule);
+  }
+  .after p { color: var(--body-dark); }
+
+  /* ---------- 05 certification ---------- */
+  .cert {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--s-9);
+    align-items: start;
+  }
+
+  /* A Paper plate: the badge is shown the way it sits on a client's own site. */
+  .cert__plate {
+    background: var(--paper);
+    border: 1px solid var(--paper-border);
+    border-radius: var(--r-xl);
+    padding: var(--s-8) var(--s-6) var(--s-6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-6);
+  }
+  .cert__plate figcaption {
+    font-size: var(--text-label);
+    line-height: var(--leading-tight);
+    color: var(--body-light);
+    text-align: center;
+    max-width: 360px;
+  }
+
+  .cert__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  /* ---------- 06 founder ---------- */
+  .founder {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--s-9);
+    align-items: center;
+  }
+
+  .founder--text { grid-template-columns: minmax(0, 1fr); }
+  .founder--text .founder__body { max-width: 860px; }
+
+  .founder__photo {
+    aspect-ratio: 1 / 1;
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    background: var(--graphite);
+  }
+  .founder__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  .founder__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+  }
+
+  .founder__id {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    padding-top: var(--s-2);
+  }
+  .founder__name { font-size: var(--text-h3); }
+
+  .founder__body .lead { font-size: var(--text-lead-section); max-width: 720px; }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+  }
+  .fact {
+    background: var(--ink);
+    padding: var(--s-5) var(--s-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+  }
+  .fact__value {
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--text-on-ink);
+  }
+  .fact__label {
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: var(--leading-tight);
+    color: var(--body-dark);
+  }
+
+  .founder__actions { display: flex; }
+
+  /* ---------- 07 pricing ---------- */
+  .price {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--s-9);
+    align-items: start;
+  }
+
+  /*
+   * An Ink card inside a Paper section: the rules below restore the dark
+   * surface colours that the global `.on-paper` styles would otherwise change.
+   */
+  .call {
+    background: var(--ink);
+    color: var(--text-on-ink);
+    border-radius: var(--r-xl);
+    padding: var(--s-7);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+  .call__title { font-size: var(--text-h3); }
+  .call__copy { color: var(--body-dark); font-size: var(--text-ui); }
+  .call__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding-top: var(--s-1);
+  }
+  .call .call__direct {
+    color: var(--label-dark);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--border);
+  }
+  .call__links {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .call .call__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    font-size: var(--text-ui);
+    color: var(--text-on-ink);
+  }
+  .call .call__links a:hover { color: var(--signal); }
+  .call :focus-visible { outline-color: var(--signal); }
+
+  @media (max-width: 1023px) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-8);
+      padding-block: var(--s-9) var(--s-9);
+    }
+    .risks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-7); }
+    .split, .cert, .price { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
+    .founder { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); align-items: start; }
+    .founder__photo { max-width: 360px; }
+  }
+
+  @media (max-width: 639px) {
+    .hero__inner { padding-block: 40px var(--s-7); gap: var(--s-7); }
+    .hero__text { gap: var(--s-5); }
+    .hero__actions { flex-direction: column; }
+    .hero__meta { flex-direction: column; }
+    .report { padding: var(--s-5); }
+    .tools__inner { padding-block: var(--s-5); }
+    .tools__list { font-size: var(--text-body); gap: var(--s-2) var(--s-5); }
+    .risks { grid-template-columns: minmax(0, 1fr); border-radius: var(--r-lg); }
+    .risk { padding: var(--s-5); gap: var(--s-3); }
+    .areas { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+    .area { padding: var(--s-5); }
+    .steps { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    #scope, #certification, #who, #pricing, #faq { scroll-margin-top: var(--nav-h-mobile); }
+    .split__body { gap: var(--s-7); }
+    .cert__plate { padding: var(--s-6) var(--s-5) var(--s-5); }
+    .founder__photo { max-width: none; }
+    .facts { grid-template-columns: minmax(0, 1fr); }
+    .fact { padding: var(--s-4) var(--s-5); }
+    .call { padding: var(--s-5); }
+  }
+</style>

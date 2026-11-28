@@ -33,17 +33,20 @@ src/
     Nav.astro  LangSwitch.astro  Footer.astro
     ServiceCard.astro  ProcessStep.astro  ProductCard.astro  ProductGrid.astro
     LogoRow.astro  ProjectFlow.astro  Hero.astro
-    CTABlock.astro  ProposalForm.astro
+    CTABlock.astro  ProposalForm.astro  Faq.astro  Badge.astro  AuditPromo.astro
     pages/                           one shared body per route, used by both locales
-      Home  Services  Process  Products  About  Blog  Article  Contact  Privacy  NotFound
+      Home  Services  Process  Products  About  Blog  Article  Audit  Verify  Certificate
+      Contact  Privacy  NotFound
   content/
-    products.json  services.json  client-logos.json
+    products.json  services.json  client-logos.json  certifications.json
     blog/_example.md             template; en/ and pt/ hold real articles
   content.config.ts                  blog collection, glob loader and schema
   i18n/en.json  i18n/pt.json
-  lib/i18n.ts  routes.ts  products.ts  services.ts  logos.ts  blog.ts  logo.ts
+  lib/i18n.ts  routes.ts  products.ts  services.ts  logos.ts  blog.ts  logo.ts  audit.ts
+      certifications.ts  badge.ts
   pages/
-    index  services  process  products  about  contact  privacy  404
+    index  services  process  products  about  vibe-code-audit  contact  privacy  404
+    verify  verify/[id]/index  verify/[id]/badge.svg
     blog/index  blog/[slug]
     sitemap.xml.ts  robots.txt.ts
     pt/...                           the same route set, shared components
@@ -73,8 +76,9 @@ The commands, the `package-lock.json`, the generated-file ignores and the GitHub
 | Service | Existing `slug`, `num`, bilingual `title`, `description`, `tags`. Stable IDs shared between cards and expanded service sections. PT service titles use the owner-approved translations recorded in AUDIT.md |
 | Product | Existing `name`, `url`, `domain`, `status` (`live` / `in-development`), bilingual `description`; add validated image metadata and bilingual alt text when supplied |
 | Product order/count | Stable ordering with live first. Count comes from validated status data; no separate hardcoded hero number |
-| CTABlock | `lang` plus an explicit form/link mode. Contact always forces form mode; other mobile pages may link to localized contact |
+| CTABlock | `lang` plus an explicit form/link mode. Contact always forces form mode; other mobile pages may link to localized contact. A landing page may pass its own heading, lead and form wording (`title`, `lead`, `form`); the field names and the server contract stay the same |
 | ProposalForm | Named fields `name`, `email`, `message`, locale, honeypot; associated labels, autocomplete, localized feedback, pending protection. Server validates the same contract |
+| Certificate | `id` (`SD-<year>-<four letters or digits>`, unique, never reused), `system`, `domain`, `issued` (`YYYY-MM-DD`), `status` (`valid` / `revoked`). A record exists only for a system that passed the audit. Revoking keeps the record and its page; a revoked certificate has no badge file |
 | LogoRow | Real approved logo records with company name/alt and source. Entire section absent below four entries |
 | ProjectFlow | Four localized steps; readable ordered content before JS; timer lifecycle, pause state, all-complete reduced-motion mode and accessible controls |
 
@@ -91,6 +95,9 @@ Do not copy runtime `t.products.items` logic from the design into locale JSON. B
 | `/about` | `/pt/about` | Company context, founder, global work, real image, how the direct relationship works |
 | `/blog` | `/pt/blog` | Content collection index; honest localized empty state until articles exist. Linked from the footer, not the top bar |
 | `/blog/[slug]` | `/pt/blog/[slug]` | Article content, metadata and translation mapping |
+| `/vibe-code-audit` | `/pt/vibe-code-audit` | Landing page for the audit and certification of systems built with AI coding tools. Added November 2026 at the owner's request, outside the handoff's route set, with no mockup to match. Listed on `/services` and the homepage through `AuditPromo`, and in the footer, not the top bar. Proposal form at every width, with its own heading, message label and submit label |
+| `/verify` | `/pt/verify` | Certificate lookup for the Sousa Dev Certified badge, with how verification works |
+| `/verify/[id]` | `/pt/verify/[id]` | One page per record in `src/content/certifications.json`, `noindex`, plus the embeddable `badge.svg` beside it for a valid certificate |
 | `/contact` | `/pt/contact` | Proposal form at every width; no second duplicate CTA form |
 | `/privacy` | `/pt/privacy` | Owner-supplied legal text reflecting selected processors and handling |
 | 404 | localized 404 | Locale-appropriate recovery links; verify how the chosen static host selects error pages |

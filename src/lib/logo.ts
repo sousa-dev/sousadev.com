@@ -46,6 +46,9 @@ export const markMarkup = [
   asVariable(chevronD, '--mark-d'),
 ].join('');
 
+/** The outlined wordmark on its own, in the lockup's coordinates. */
+export const wordmarkMarkup = wordmark;
+
 export const lockupMarkup = [
   `<g class="lockup__mark">${markMarkup}</g>`,
   separator,

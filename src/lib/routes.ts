@@ -12,6 +12,8 @@ export const ROUTES = {
   products: 'products',
   about: 'about',
   blog: 'blog',
+  audit: 'vibe-code-audit',
+  verify: 'verify',
   contact: 'contact',
   privacy: 'privacy',
 } as const;
@@ -27,6 +29,11 @@ export function path(locale: Locale, key: RouteKey, hash?: string): string {
   const prefix = locale === DEFAULT_LOCALE ? '' : `/${locale}`;
   const base = segment ? `${prefix}/${segment}` : prefix || '/';
   return hash ? `${base}#${hash}` : base;
+}
+
+/** `/verify/sd-2026-7k3f` or `/pt/verify/sd-2026-7k3f`. */
+export function certificatePath(locale: Locale, slug: string): string {
+  return `${path(locale, 'verify')}/${slug}`;
 }
 
 /** `/blog/my-article` or `/pt/blog/o-meu-artigo`. */
@@ -47,5 +54,9 @@ export function absolute(pathname: string): string {
  */
 export const NAV_KEYS = ['services', 'process', 'products', 'about'] as const satisfies readonly RouteKey[];
 
-/** Company column in the footer, where the blog does appear. */
-export const FOOTER_KEYS = ['services', 'process', 'about', 'blog'] as const satisfies readonly RouteKey[];
+/**
+ * Company column in the footer, where the blog does appear. The vibe code
+ * audit is a campaign landing page: it is linked here and reached from outside
+ * the site, and stays out of the top bar.
+ */
+export const FOOTER_KEYS = ['services', 'audit', 'process', 'about', 'blog'] as const satisfies readonly RouteKey[];

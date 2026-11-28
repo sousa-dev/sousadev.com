@@ -98,7 +98,7 @@ try {
   // ---------- language switching, same route ----------
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    const routes = ['/services', '/process', '/products', '/about', '/blog', '/contact', '/privacy'];
+    const routes = ['/services', '/process', '/products', '/about', '/blog', '/vibe-code-audit', '/verify', '/contact', '/privacy'];
     let ok = true;
     let detail = '';
     for (const route of routes) {
@@ -577,12 +577,36 @@ try {
     await context.close();
   }
 
+  // ---------- certificate lookup ----------
+  {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(`${server.origin}/verify`);
+    await page.fill('#certificate-id', 'not an id');
+    await page.click('.lookup__submit');
+    const format = (await page.textContent('[data-verify-result]')) ?? '';
+    record('certificate lookup rejects a malformed ID without a request', /SD-2026-XXXX/.test(format), format);
+    // SD-0000-0000 can never be issued: the registry check requires a real year
+    // and scripts/check-content.mjs keeps the ID format.
+    await page.fill('#certificate-id', 'sd-0000-0000');
+    await page.press('#certificate-id', 'Enter');
+    await page.waitForFunction(() => document.querySelector('[data-verify-result]')?.textContent?.trim());
+    const missing = (await page.textContent('[data-verify-result]')) ?? '';
+    const stayed = new URL(page.url()).pathname === '/verify';
+    const invalid = (await page.getAttribute('#certificate-id', 'aria-invalid')) === 'true';
+    record(
+      'an unknown certificate ID is reported as not valid and never opens a page',
+      stayed && invalid && /no certificate/i.test(missing),
+      missing,
+    );
+    await page.close();
+  }
+
   // ---------- responsive layout sanity ----------
   {
     for (const width of [1440, 1024, 768, 390]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       const overflow = [];
-      for (const route of ['/', '/services', '/process', '/products', '/about', '/contact', '/pt', '/pt/products']) {
+      for (const route of ['/', '/services', '/process', '/products', '/about', '/vibe-code-audit', '/verify', '/contact', '/pt', '/pt/products', '/pt/vibe-code-audit', '/pt/verify']) {
         await page.goto(`${server.origin}${route}`);
         // The page must not scroll sideways. documentElement.scrollWidth is not
         // a reliable signal here: the mobile product row is a scroll-snap

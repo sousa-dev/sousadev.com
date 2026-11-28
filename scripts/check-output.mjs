@@ -22,7 +22,7 @@ const dist = path.join(root, 'dist');
 const problems = [];
 const notes = [];
 
-const ROUTES = ['', 'services', 'process', 'products', 'about', 'blog', 'contact', 'privacy', '404'];
+const ROUTES = ['', 'services', 'process', 'products', 'about', 'blog', 'vibe-code-audit', 'verify', 'contact', 'privacy', '404'];
 const pages = [];
 for (const route of ROUTES) {
   for (const prefix of ['', 'pt']) {
@@ -90,7 +90,9 @@ for (const page of pages) {
     problems.push(`${page.url} has the wrong web manifest`);
   }
 
-  const forms = html.match(/<form\b/g) ?? [];
+  // Proposal forms only: the certificate lookup on /verify is a second form
+  // on its page and is not a duplicate CTA.
+  const forms = html.match(/<form\b[^>]*\bdata-proposal-form\b/g) ?? [];
   if (page.route === 'contact') {
     if (forms.length !== 1) problems.push(`${page.url} must show exactly one proposal form, found ${forms.length}`);
     if (!/class="[^"]*\bcta__form--always\b/.test(html)) {

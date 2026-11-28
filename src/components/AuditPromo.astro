@@ -1,0 +1,104 @@
+---
+import { useTranslations, type Locale } from '../lib/i18n';
+import { path } from '../lib/routes';
+
+interface Props {
+  locale: Locale;
+  /** Where the banner sits, reported to analytics with the click. */
+  location: string;
+}
+
+const { locale, location } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<!--
+  The vibe code audit is sold from its own landing page. It is listed beside
+  the four services rather than inside services.json, whose four records and
+  slugs are a contract with the original handoff (scripts/check-content.mjs).
+-->
+<a
+  class="promo"
+  href={path(locale, 'audit')}
+  data-umami-event="audit-promo"
+  data-umami-event-location={location}
+>
+  <span class="promo__text">
+    <span class="promo__head">
+      <span class="promo__tag">{t.audit.promoTag}</span>
+      <span class="promo__eyebrow">{t.nav.audit}</span>
+    </span>
+    <span class="promo__title">{t.audit.promoTitle}</span>
+    <span class="promo__desc">{t.audit.promoDesc}</span>
+  </span>
+  <span class="promo__link">{t.audit.promoLink} <span aria-hidden="true">→</span></span>
+</a>
+
+<style>
+  .promo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-7);
+    align-items: center;
+    background: var(--graphite);
+    border: 1px solid var(--status-live-border);
+    border-radius: var(--r-xl);
+    padding: var(--s-7);
+    color: var(--text-on-ink);
+    transition: border-color var(--dur-fast) var(--ease-brand);
+  }
+  .promo:hover { border-color: var(--green); color: var(--text-on-ink); }
+
+  .promo__text { display: flex; flex-direction: column; gap: var(--s-3); }
+
+  .promo__head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-label-sm);
+    letter-spacing: var(--track-label-sm);
+    text-transform: uppercase;
+  }
+  .promo__tag {
+    background: var(--green);
+    color: var(--ink);
+    padding: 2px 9px;
+    border-radius: var(--r-pill);
+  }
+  .promo__eyebrow { color: var(--signal); }
+
+  .promo__title {
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .promo__desc {
+    color: var(--body-dark);
+    font-size: var(--text-ui);
+    max-width: 720px;
+  }
+
+  .promo__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-weight: 600;
+    font-size: var(--text-ui);
+    color: var(--signal);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1023px) {
+    .promo { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+    .promo__link { white-space: normal; }
+  }
+
+  @media (max-width: 639px) {
+    .promo { padding: var(--s-5); border-radius: var(--r-lg); }
+  }
+</style>

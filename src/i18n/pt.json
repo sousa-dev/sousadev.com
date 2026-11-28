@@ -10,6 +10,8 @@
     "products": "Produtos",
     "about": "Sobre",
     "blog": "Artigos",
+    "audit": "Auditoria de vibe code",
+    "verify": "Verificar um certificado",
     "menu": "Menu",
     "openMenu": "Abrir menu",
     "closeMenu": "Fechar menu",
@@ -233,6 +235,330 @@
     "backToIndex": "Todos os artigos",
     "notTranslated": "Este artigo só está disponível em português."
   },
+  "audit": {
+    "eyebrow": "Auditoria de vibe code",
+    "title1": "Criado com IA.",
+    "title2": "Auditado e certificado.",
+    "sub": "As ferramentas de IA permitem ter um produto a funcionar em poucos dias. Não garantem que seja seguro, que seja escalável ou que os servidores onde está alojado sejam fiáveis. A Equipa Sousa Dev audita todo o sistema, indica cada problema com a respetiva gravidade e solução e emite o certificado quando o sistema passa no nosso controlo de qualidade.",
+    "primary": "Pedir uma chamada",
+    "secondary": "Ver o que analisamos",
+    "meta": [
+      "ACESSO APENAS DE LEITURA",
+      "ACORDO DE CONFIDENCIALIDADE A PEDIDO",
+      "CERTIFICADO VERIFICÁVEL"
+    ],
+    "panelLabel": "EXEMPLO DE RELATÓRIO",
+    "panelCount": "PROBLEMA · GRAVIDADE · SOLUÇÃO",
+    "fixLabel": "SOLUÇÃO",
+    "findings": [
+      {
+        "severity": "CRÍTICO",
+        "module": "SEGURANÇA",
+        "text": "Chave secreta do serviço de pagamentos incluída no código enviado para o navegador",
+        "fix": "Mover a chave para o servidor e substituí-la"
+      },
+      {
+        "severity": "ALTO",
+        "module": "DADOS",
+        "text": "Qualquer utilizador autenticado consegue ler os registos de outros clientes",
+        "fix": "Definir regras de acesso em todas as tabelas e endpoints"
+      },
+      {
+        "severity": "ALTO",
+        "module": "FIABILIDADE",
+        "text": "Base de dados de produção sem cópias de segurança configuradas",
+        "fix": "Agendar cópias automáticas e testar a reposição"
+      },
+      {
+        "severity": "MÉDIO",
+        "module": "ESCALABILIDADE",
+        "text": "Chamadas a APIs de IA sem limite de despesa",
+        "fix": "Definir um teto de despesa e um limite por utilizador"
+      }
+    ],
+    "panelNote": "Exemplos ilustrativos do que um relatório assinala. Não são resultados de um cliente.",
+    "toolsLabel": "PARA SISTEMAS CRIADOS COM FERRAMENTAS COMO",
+    "riskEyebrow": "O risco",
+    "riskTitle": "Funciona na demonstração. Em produção, o teste é outro.",
+    "riskLead": "O vibe coding dá prioridade a ter algo a funcionar. As perguntas que decidem se uma empresa pode depender do sistema surgem mais tarde e, muitas vezes, ninguém as fez.",
+    "risks": [
+      {
+        "title": "Ninguém leu o código",
+        "desc": "O sistema foi aceite porque funcionava no ecrã. O que faz com palavras-passe, pagamentos e dados pessoais não foi revisto por um engenheiro."
+      },
+      {
+        "title": "A segurança não estava no pedido",
+        "desc": "Chaves enviadas para o navegador, endpoints sem controlo de acesso e bases de dados abertas a qualquer utilizador autenticado são fáceis de gerar e passam despercebidos até alguém verificar."
+      },
+      {
+        "title": "Não há plano para falhas",
+        "desc": "Sem cópias de segurança, sem monitorização e sem forma de reverter uma versão com problemas. O primeiro incidente real é também a primeira vez que alguém dá por isso."
+      },
+      {
+        "title": "Nunca foi posto à prova com carga real",
+        "desc": "Um sistema rápido com dez registos de teste pode bloquear com clientes reais. Ninguém sabe o que falha primeiro, nem quanto vai custar, até a utilização crescer."
+      }
+    ],
+    "scopeEyebrow": "O que analisamos",
+    "scopeTitle": "Seis módulos, um controlo de qualidade.",
+    "scopeLead": "Tudo o que um sistema criado com IA precisa antes de uma empresa depender dele. Todas as auditorias cobrem os mesmos módulos, e o relatório tem uma secção para cada um.",
+    "areas": [
+      {
+        "title": "Segurança",
+        "items": [
+          "Autenticação e controlo de acesso em todas as páginas e endpoints",
+          "Segredos, chaves de API e tokens no código, no histórico e no que é enviado para o navegador",
+          "Validação de dados, injeção e tratamento de ficheiros enviados"
+        ]
+      },
+      {
+        "title": "Dados e privacidade",
+        "items": [
+          "Regras de acesso à base de dados e quem pode ler o quê",
+          "Dados pessoais: o que é guardado, onde, e o que o RGPD exige",
+          "Cópias de segurança, reposição e migrações de dados"
+        ]
+      },
+      {
+        "title": "Escalabilidade e desempenho",
+        "items": [
+          "Como o sistema se comporta com carga e volumes de dados realistas",
+          "Consultas lentas, índices em falta e o que falha primeiro quando a utilização cresce",
+          "Serviços pagos por utilização sem limite de despesa, como as APIs de IA"
+        ]
+      },
+      {
+        "title": "Fiabilidade dos servidores",
+        "items": [
+          "Os servidores e serviços onde o sistema está alojado e a forma como estão configurados",
+          "Monitorização, registos, alertas e o que acontece quando algo falha",
+          "Como uma versão chega a produção e como se reverte"
+        ]
+      },
+      {
+        "title": "Código e arquitetura",
+        "items": [
+          "Estrutura, duplicação e código sem uso",
+          "Tratamento de erros e o que acontece quando um serviço externo falha",
+          "Dependências desatualizadas, vulneráveis ou desnecessárias"
+        ]
+      },
+      {
+        "title": "Continuidade",
+        "items": [
+          "Testes e o que realmente cobrem",
+          "Documentação e se outro engenheiro conseguiria assumir o sistema",
+          "Quem é o titular das contas, dos domínios e do código"
+        ]
+      }
+    ],
+    "stepsEyebrow": "Como funciona",
+    "stepsTitle": "Da primeira chamada ao certificado.",
+    "stepsLead": "Sabe o que a auditoria inclui e quanto custa antes de começar, e fala diretamente com o engenheiro que a realiza.",
+    "steps": [
+      {
+        "num": "01",
+        "title": "Chamada",
+        "desc": "Uma primeira conversa sobre o sistema, a forma como foi criado e o que mais o preocupa.",
+        "out": "Âmbito e orçamento fixo"
+      },
+      {
+        "num": "02",
+        "title": "Auditoria",
+        "desc": "Com acesso apenas de leitura, um engenheiro analisa todos os módulos: o código, os dados e os servidores onde o sistema está alojado.",
+        "out": "Nada é alterado no seu sistema"
+      },
+      {
+        "num": "03",
+        "title": "Relatório",
+        "desc": "Todos os problemas por módulo, com a gravidade e a solução, e uma sessão para analisar o relatório consigo.",
+        "out": "Relatório e sessão de análise"
+      },
+      {
+        "num": "04",
+        "title": "Certificação",
+        "desc": "As correções são verificadas de novo. Quando o sistema passa no controlo de qualidade, o certificado é emitido.",
+        "out": "Selo com ID verificável"
+      }
+    ],
+    "reportEyebrow": "O relatório",
+    "reportTitle": "Cada problema, a gravidade e a solução.",
+    "reportLead": "Escrito para quem decide, com o detalhe técnico de que um programador ou uma ferramenta de IA precisa para aplicar as correções.",
+    "deliverablesLabel": "NO RELATÓRIO",
+    "deliverables": [
+      "Uma secção por módulo, para saber o que foi analisado e não apenas o que foi encontrado",
+      "A gravidade de cada problema: crítica, alta, média ou baixa",
+      "A solução para cada problema: o que alterar e onde, pronta a ser aplicada por um programador ou por uma ferramenta de IA",
+      "Um resumo em linguagem clara: é seguro lançar, e o que tem de mudar primeiro",
+      "Uma sessão de análise com o engenheiro que realizou a auditoria"
+    ],
+    "afterLabel": "DEPOIS DO RELATÓRIO",
+    "afterCopy": "Pode aplicar as soluções por conta própria, usando o relatório como guia. Ou podemos assumir a partir daí: continuamos o desenvolvimento, colocamos o sistema em produção e asseguramos o alojamento e a gestão, com o mesmo engenheiro responsável.",
+    "afterLink": "Ver todos os serviços",
+    "certEyebrow": "Certificação",
+    "certTitle": "Passe no controlo de qualidade. Receba o selo.",
+    "certLead": "Quando todos os módulos cumprem os nossos requisitos, o sistema é certificado e recebe o selo Sousa Dev Certified para mostrar a clientes, parceiros e investidores.",
+    "certSpecimen": "Exemplar. Um selo verdadeiro tem o ID e a data do seu certificado e liga a esse certificado no nosso site.",
+    "certPoints": [
+      {
+        "title": "Um controlo igual para todos os sistemas",
+        "desc": "Todos os módulos são analisados, e todos os problemas que impedem a aprovação são corrigidos e verificados de novo antes de emitirmos um certificado."
+      },
+      {
+        "title": "Cada certificado tem o seu ID e a sua data",
+        "desc": "Ambos constam do selo e ficam registados no nosso site, juntamente com o sistema e o domínio. A data é importante: o certificado descreve o sistema tal como foi auditado, e o software continua a mudar depois disso."
+      },
+      {
+        "title": "Um selo copiado não passa",
+        "desc": "Qualquer pessoa pode introduzir o ID no nosso site. Um selo copiado para outro site aponta para um certificado emitido para outro domínio, ou para nenhum."
+      }
+    ],
+    "certLink": "Verificar um certificado",
+    "founderEyebrow": "Quem audita o seu sistema",
+    "founderTitle": "Um engenheiro que programa com IA todos os dias.",
+    "founderRole": "Fundador e engenheiro principal, Sousa Dev",
+    "founderBio": "Henrique Sousa realiza pessoalmente todas as auditorias. Oito anos a programar, os últimos quatro com ferramentas de IA, permitem saber o que estas ferramentas fazem bem e onde facilitam. É o mesmo engenheiro que desenvolve, coloca em produção e gere os produtos da Equipa Sousa Dev.",
+    "founderPhotoAlt": "Henrique Sousa, fundador e engenheiro principal da Sousa Dev",
+    "founderFacts": [
+      {
+        "value": "8 anos",
+        "label": "de experiência em programação"
+      },
+      {
+        "value": "4 anos",
+        "label": "a programar com ferramentas de IA"
+      },
+      {
+        "value": "Mestrado",
+        "label": "Robótica e Sistemas Inteligentes, Universidade de Aveiro"
+      },
+      {
+        "value": "Licenciatura",
+        "label": "Engenharia Informática, Universidade de Aveiro"
+      }
+    ],
+    "founderLinkedin": "Ver o perfil no LinkedIn",
+    "priceEyebrow": "Preço",
+    "priceTitle": "Tudo começa com uma chamada.",
+    "priceLead": "Cada sistema tem um âmbito diferente, por isso não existe uma tabela de preços. Uma chamada é suficiente para perceber o que criou, como está alojado e o que precisa da auditoria.",
+    "pricePoints": [
+      {
+        "title": "A primeira chamada é gratuita",
+        "desc": "Não assume qualquer compromisso e fala com o engenheiro que realizaria a auditoria."
+      },
+      {
+        "title": "Orçamento fixo, por escrito",
+        "desc": "Definido com base na dimensão do sistema e no que cada módulo envolve. Recebe-o antes de qualquer trabalho começar."
+      },
+      {
+        "title": "Sem surpresas",
+        "desc": "Nada começa sem a sua aprovação do orçamento, e o preço não muda durante a auditoria."
+      }
+    ],
+    "callTitle": "Peça ou marque uma chamada",
+    "callCopy": "Deixe os seus dados e combinamos uma hora, ou fale connosco diretamente pelo canal que preferir.",
+    "callBook": "Marcar uma chamada",
+    "callDirect": "OU FALE CONNOSCO DIRETAMENTE",
+    "faqTitle": "Perguntas sobre a auditoria",
+    "faq": [
+      {
+        "q": "O software criado com IA é, por si só, um problema?",
+        "a": "Não. As ferramentas de IA são uma forma rápida e legítima de ter um produto a funcionar. O risco está em colocar à frente de clientes algo que ninguém reviu. A auditoria mostra o que separa o que tem hoje de um sistema em que a sua empresa pode confiar."
+      },
+      {
+        "q": "A auditoria é só para software criado com IA?",
+        "a": "Não. Os mesmos módulos e o mesmo controlo de qualidade aplicam-se a qualquer software, independentemente da forma como foi escrito. Os sistemas criados com ferramentas de IA são apenas aqueles em que a auditoria mais vezes falta."
+      },
+      {
+        "q": "Precisam de acesso ao nosso código?",
+        "a": "Sim: acesso apenas de leitura ao repositório e, quando se justifica, às consolas de alojamento e da base de dados. Podemos assinar um acordo de confidencialidade (NDA) antes de partilhar qualquer informação."
+      },
+      {
+        "q": "E se o sistema não passar no controlo de qualidade?",
+        "a": "Recebe o relatório completo na mesma. Aplique as soluções para os problemas que impedem a aprovação, por conta própria ou connosco, e voltamos a verificá-los. O certificado é emitido quando o sistema passa."
+      },
+      {
+        "q": "Alguém pode copiar o selo de certificação?",
+        "a": "Pode copiar a imagem, mas não o certificado. Cada certificado tem um ID único no nosso registo, em sousadev.com/verify, associado ao sistema e ao domínio para o qual foi emitido. Um selo copiado não passa nessa verificação."
+      },
+      {
+        "q": "Vão dizer-nos para refazer tudo?",
+        "a": "Não é esse o ponto de partida. O relatório indica o que pode ficar como está, o que tem de mudar antes do lançamento e o que pode esperar. Se for mais barato refazer uma parte do sistema do que corrigi-la, dizemos e explicamos porquê."
+      },
+      {
+        "q": "Não somos técnicos. Vamos perceber o relatório?",
+        "a": "Sim. O relatório começa com um resumo em linguagem clara e uma recomendação objetiva. Segue-se o detalhe técnico, escrito para que um programador ou uma ferramenta de IA o possa aplicar."
+      },
+      {
+        "q": "Podem corrigir o que encontrarem?",
+        "a": "Sim. Se assim o pretender, definimos o trabalho de correção e apresentamos um orçamento fixo. Podemos também assumir a colocação em produção, o alojamento e a gestão contínua."
+      },
+      {
+        "q": "O sistema já está em produção. É tarde demais?",
+        "a": "Não. Num sistema em produção, a auditoria começa pelo que coloca hoje em risco os seus clientes e os dados deles, para que os problemas urgentes sejam os primeiros a ser comunicados."
+      }
+    ],
+    "ctaTitle": "Comece por uma chamada.",
+    "ctaSub": "Diga-nos o que o sistema faz, com que ferramentas foi criado e quando lhe dá jeito falar. A sua mensagem chega diretamente ao engenheiro principal.",
+    "formMsg": "O que criou?",
+    "formMsgPlaceholder": "O que o sistema faz, com que ferramentas foi criado e quando lhe dá jeito falar.",
+    "promoTag": "NOVO",
+    "promoTitle": "Criou o sistema com IA? Audite-o e certifique-o.",
+    "promoDesc": "Auditoria à segurança, à escalabilidade, à fiabilidade dos servidores, aos dados e ao código de sistemas criados com ferramentas de IA, com certificado verificável quando o sistema passa.",
+    "promoLink": "Conhecer a auditoria de vibe code"
+  },
+  "verify": {
+    "eyebrow": "Registo de certificados",
+    "title": "Verificar um certificado.",
+    "sub": "Cada selo Sousa Dev Certified tem o ID do seu certificado. Introduza-o aqui para ver o sistema e o domínio para o qual foi emitido.",
+    "idLabel": "ID do certificado",
+    "idHint": "Tem o formato SD-2026-XXXX e está indicado no selo.",
+    "submit": "Verificar",
+    "checking": "A verificar",
+    "errFormat": "Isso não parece um ID de certificado. O formato é SD-2026-XXXX.",
+    "notFound": "Não existe nenhum certificado com este ID. Um selo que o apresente não é válido.",
+    "errNetwork": "Não foi possível contactar o registo. Tente novamente.",
+    "noScript": "Com o JavaScript desativado, abra sousadev.com/pt/verify/ seguido do ID em minúsculas.",
+    "howTitle": "Como funciona a verificação",
+    "how": [
+      {
+        "title": "Um ID por certificado",
+        "desc": "Um certificado é emitido quando um sistema passa em todos os módulos do nosso controlo de qualidade. O ID é único e nunca é reutilizado."
+      },
+      {
+        "title": "Associado a um sistema e a um domínio",
+        "desc": "A página do certificado mostra o sistema, o domínio para o qual foi emitido e a data. Não se aplica a mais nada."
+      },
+      {
+        "title": "Um selo copiado falha aqui",
+        "desc": "Um selo num domínio diferente, ou com um ID que esta página não reconhece, não é um certificado da Sousa Dev."
+      }
+    ],
+    "auditLink": "Sobre a auditoria e a certificação",
+    "certHeading": "Certificado {id}",
+    "validLabel": "CERTIFICADO VÁLIDO",
+    "revokedLabel": "CERTIFICADO REVOGADO",
+    "fieldId": "ID do certificado",
+    "fieldSystem": "Sistema",
+    "fieldDomain": "Emitido para",
+    "fieldIssued": "Emitido em",
+    "fieldStatus": "Estado",
+    "statusValid": "Válido",
+    "statusRevoked": "Revogado",
+    "validCopy": "Este sistema passou em todos os módulos do controlo de qualidade da Sousa Dev na data indicada.",
+    "domainNote": "Este certificado aplica-se apenas ao sistema e ao domínio aqui indicados. Um selo apresentado em qualquer outro site não está abrangido.",
+    "revokedNote": "Este certificado foi revogado e já não se aplica. Um selo com este ID não é válido.",
+    "back": "Verificar outro certificado"
+  },
+  "badge": {
+    "title": "CERTIFICADO",
+    "checks": "SEGURANÇA · ESCALABILIDADE · FIABILIDADE",
+    "ringTop": "SOFTWARE AUDITADO",
+    "ringBottom": "CONTROLO DE QUALIDADE",
+    "issued": "EMITIDO",
+    "alt": "Selo Sousa Dev Certified, certificado {id}, emitido a {date}",
+    "altSpecimen": "Exemplar do selo Sousa Dev Certified"
+  },
   "contact": {
     "title": "Diga-nos de que precisa.",
     "sub": "Fale-nos do problema que quer resolver. A sua mensagem chega diretamente ao engenheiro principal.",
@@ -325,6 +651,14 @@
     "blog": {
       "title": "Artigos, Sousa Dev",
       "description": "Artigos sobre desenvolvimento, lançamento e gestão de software, escritos a partir da experiência da Equipa Sousa Dev."
+    },
+    "audit": {
+      "title": "Auditoria e certificação de sistemas criados com IA, Sousa Dev",
+      "description": "A Equipa Sousa Dev audita sistemas criados com ferramentas de IA: segurança, escalabilidade, fiabilidade dos servidores, dados e código. Recebe cada problema com a gravidade e a solução, e um certificado verificável."
+    },
+    "verify": {
+      "title": "Verificar um certificado, Sousa Dev",
+      "description": "Verifique um selo Sousa Dev Certified. Cada certificado tem um ID único, associado ao sistema e ao domínio para o qual foi emitido."
     },
     "contact": {
       "title": "Pedir proposta, Sousa Dev",

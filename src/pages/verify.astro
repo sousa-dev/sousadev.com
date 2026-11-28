@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Verify from '../components/pages/Verify.astro';
+import { useTranslations } from '../lib/i18n';
+
+const locale = 'en' as const;
+const t = useTranslations(locale);
+---
+
+<Base
+  locale={locale}
+  route="verify"
+  title={t.seo.verify.title}
+  description={t.seo.verify.description}
+>
+  <Verify locale={locale} />
+</Base>

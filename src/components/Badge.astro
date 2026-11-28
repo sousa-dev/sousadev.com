@@ -1,0 +1,31 @@
+---
+import { badgeBody, BADGE_WIDTH, BADGE_HEIGHT, BADGE_SPECIMEN_ID, BADGE_SPECIMEN_DATE } from '../lib/badge';
+import { useTranslations, fill, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  /** A real certificate ID. Omit it for the specimen shown on the audit page. */
+  id?: string;
+  /** The certificate's date, `YYYY-MM-DD`. Required with a real ID. */
+  issued?: string;
+  class?: string;
+}
+
+const { locale, id, issued, class: className } = Astro.props;
+const t = useTranslations(locale);
+const label = id ? fill(t.badge.alt, { id, date: issued ?? '' }) : t.badge.altSpecimen;
+---
+
+<svg
+  class:list={['badge', className]}
+  viewBox={`0 0 ${BADGE_WIDTH} ${BADGE_HEIGHT}`}
+  width={BADGE_WIDTH}
+  height={BADGE_HEIGHT}
+  role="img"
+  aria-label={label}
+  set:html={badgeBody(locale, id ?? BADGE_SPECIMEN_ID, issued ?? BADGE_SPECIMEN_DATE)}
+/>
+
+<style>
+  .badge { width: 100%; max-width: 480px; height: auto; }
+</style>
