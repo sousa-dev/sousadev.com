@@ -35,6 +35,14 @@ const ownerUpdates = new Map([
   ['AIssue', { url: 'https://aissue.dev', domain: 'aissue.dev', status: 'live' }],
 ]);
 
+// Products added by the owner after the handoff. They are not in lda/content,
+// so the contract below checks their fields directly.
+const ownerAdditions = new Map([
+  ['Sitio', { url: 'https://sitio.page', domain: 'sitio.page', status: 'live' }],
+  ['Ponteiro', { url: 'https://ponteiro.sousadev.com', domain: 'ponteiro.sousadev.com', status: 'coming-soon' }],
+  ['Footprint', { url: 'https://footprint.yourgenlab.com', domain: 'footprint.yourgenlab.com', status: 'coming-soon' }],
+]);
+
 const problems = [];
 const warnings = [];
 
@@ -96,11 +104,13 @@ for (const service of services) {
 }
 
 // Products contract: names, URLs, domains and statuses must match the handoff.
-const STATUSES = new Set(['live', 'in-development']);
-if (products.length !== handoffProducts.length) problems.push('products.json no longer has the six supplied products');
+const STATUSES = new Set(['live', 'coming-soon', 'in-development']);
+if (products.length !== handoffProducts.length + ownerAdditions.size) {
+  problems.push('products.json no longer has the six supplied products plus the owner additions');
+}
 for (const product of products) {
   const handoff = handoffProducts.find((item) => item.name === product.name);
-  const supplied = handoff && { ...handoff, ...ownerUpdates.get(product.name) };
+  const supplied = handoff ? { ...handoff, ...ownerUpdates.get(product.name) } : ownerAdditions.get(product.name);
   if (!supplied) {
     problems.push(`product ${product.name} is not in the supplied handoff data`);
     continue;

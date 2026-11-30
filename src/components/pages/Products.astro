@@ -16,11 +16,13 @@ const t = useTranslations(locale);
 const filters = [
   { value: 'all', label: t.products.filterAll, count: productCounts.all },
   { value: 'live', label: t.products.filterLive, count: productCounts.live },
+  { value: 'coming-soon', label: t.products.filterSoon, count: productCounts.comingSoon },
   { value: 'in-development', label: t.products.filterDev, count: productCounts.inDevelopment },
 ];
 const summary = [
   fill(t.products.countAll, { n: productCounts.all }),
   fill(t.products.countLive, { n: productCounts.live }),
+  fill(t.products.countSoon, { n: productCounts.comingSoon }),
   fill(t.products.countDev, { n: productCounts.inDevelopment }),
 ].join(' · ');
 ---

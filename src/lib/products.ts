@@ -1,7 +1,7 @@
 import productsData from '../content/products.json';
 import type { Locale } from './i18n';
 
-export type ProductStatus = 'live' | 'in-development';
+export type ProductStatus = 'live' | 'coming-soon' | 'in-development';
 
 export interface Product {
   name: string;
@@ -16,7 +16,7 @@ export interface Product {
   alt: Record<Locale, string | null>;
 }
 
-const STATUS_ORDER: Record<ProductStatus, number> = { live: 0, 'in-development': 1 };
+const STATUS_ORDER: Record<ProductStatus, number> = { live: 0, 'coming-soon': 1, 'in-development': 2 };
 
 /** Supplied order (the data file's order), live first. Names, URLs and statuses come from the data file. */
 export const products: Product[] = [...(productsData as Product[])].sort(
@@ -27,5 +27,6 @@ export const products: Product[] = [...(productsData as Product[])].sort(
 export const productCounts = {
   all: products.length,
   live: products.filter((p) => p.status === 'live').length,
+  comingSoon: products.filter((p) => p.status === 'coming-soon').length,
   inDevelopment: products.filter((p) => p.status === 'in-development').length,
 };

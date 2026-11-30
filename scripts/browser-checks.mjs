@@ -10,7 +10,14 @@
  *
  * Run: npm run build && npm run test:browser
  */
+import { readFileSync } from 'node:fs';
 import { launch, serveDist } from './browser-lib.mjs';
+
+// Counts come from the data file so adding a product does not break the checks.
+const productData = JSON.parse(readFileSync(new URL('../src/content/products.json', import.meta.url), 'utf8'));
+const PRODUCT_TOTAL = productData.length;
+const PRODUCT_LIVE = productData.filter((p) => p.status === 'live').length;
+const PRODUCT_DEV = productData.filter((p) => p.status === 'in-development').length;
 
 const results = [];
 const record = (name, ok, detail = '') => {
@@ -464,7 +471,7 @@ try {
     const allVisible = await page.locator('.catalogue__item:not([hidden])').count();
     record(
       'product filter matches the data counts',
-      total === 6 && liveVisible === 5 && devVisible === 1 && allVisible === 6,
+      total === PRODUCT_TOTAL && liveVisible === PRODUCT_LIVE && devVisible === PRODUCT_DEV && allVisible === PRODUCT_TOTAL,
       `total ${total}, live ${liveVisible}, dev ${devVisible}`,
     );
 
@@ -556,7 +563,7 @@ try {
     const allDone = await page.locator('.flow__step.is-done').count();
     record(
       'homepage content is complete without JavaScript',
-      services === 4 && products === 6 && steps === 4 && allDone === 4,
+      services === 4 && products === PRODUCT_TOTAL && steps === 4 && allDone === 4,
       `${services} services, ${products} products, ${allDone}/4 flow steps complete`,
     );
 
@@ -567,7 +574,7 @@ try {
 
     await page.goto(`${server.origin}/products`);
     const visibleProducts = await page.locator('.catalogue__item:not([hidden])').count();
-    record('all products are listed without JavaScript', visibleProducts === 6, `${visibleProducts}`);
+    record('all products are listed without JavaScript', visibleProducts === PRODUCT_TOTAL, `${visibleProducts}`);
 
     await page.goto(`${server.origin}/process`);
     const faq = await page.locator('.faq__item').count();
@@ -710,7 +717,7 @@ try {
     );
     record(
       'every product card is the same size',
-      heights.length === 6 && new Set(heights).size === 1,
+      heights.length === PRODUCT_TOTAL && new Set(heights).size === 1,
       heights.join(', '),
     );
 
@@ -723,8 +730,8 @@ try {
     );
     record(
       'every product card shows a real screenshot with alt text',
-      shots.length === 6 && shots.every((shot) => shot.loaded && shot.alt.length > 0),
-      `${shots.filter((shot) => shot.loaded).length}/6 loaded`,
+      shots.length === PRODUCT_TOTAL && shots.every((shot) => shot.loaded && shot.alt.length > 0),
+      `${shots.filter((shot) => shot.loaded).length}/${PRODUCT_TOTAL} loaded`,
     );
 
     await page.goto(`${server.origin}/pt/products`);

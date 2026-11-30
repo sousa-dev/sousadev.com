@@ -14,7 +14,11 @@ interface Props {
 const { locale, product, headingLevel: Heading = 'h3', priority = false } = Astro.props;
 const t = useTranslations(locale);
 const isLive = product.status === 'live';
-const statusLabel = isLive ? t.products.statusLive : t.products.statusDev;
+const statusLabel = isLive
+  ? t.products.statusLive
+  : product.status === 'coming-soon'
+    ? t.products.statusSoon
+    : t.products.statusDev;
 ---
 
 <a

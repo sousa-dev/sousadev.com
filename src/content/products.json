@@ -1,5 +1,21 @@
 [
   {
+    "name": "Sitio",
+    "url": "https://sitio.page",
+    "domain": "sitio.page",
+    "status": "live",
+    "isNew": true,
+    "description": {
+      "en": "Make a page that looks like you and share it at yourname.sitio.page. Building is free; pay once to publish.",
+      "pt": "Crie uma página com a sua cara e partilhe-a em onome.sitio.page. Criar é grátis; paga-se uma só vez para publicar."
+    },
+    "image": "/images/products/sitio-page.webp",
+    "alt": {
+      "en": "Screenshot of the Sitio landing page",
+      "pt": "Captura de ecrã da página inicial do Sitio"
+    }
+  },
+  {
     "name": "AIssue",
     "url": "https://aissue.dev",
     "domain": "aissue.dev",
@@ -88,6 +104,36 @@
     "alt": {
       "en": "Screenshot of the Kunopilot landing page",
       "pt": "Captura de ecrã da página inicial do Kunopilot"
+    }
+  },
+  {
+    "name": "Ponteiro",
+    "url": "https://ponteiro.sousadev.com",
+    "domain": "ponteiro.sousadev.com",
+    "status": "coming-soon",
+    "description": {
+      "en": "Desktop time tracker for freelancers that emails each client a monthly report. One-time purchase, no subscription.",
+      "pt": "Registo de horas para computador, para freelancers, que envia a cada cliente um relatório mensal. Compra única, sem subscrição."
+    },
+    "image": "/images/products/ponteiro-sousadev-com.webp",
+    "alt": {
+      "en": "Screenshot of the Ponteiro landing page",
+      "pt": "Captura de ecrã da página inicial do Ponteiro"
+    }
+  },
+  {
+    "name": "Footprint",
+    "url": "https://footprint.yourgenlab.com",
+    "domain": "footprint.yourgenlab.com",
+    "status": "coming-soon",
+    "description": {
+      "en": "An AI agent that lists your product on the directories that fit it, earns backlinks and keeps proof of every result.",
+      "pt": "Um agente de IA que lista o seu produto nos diretórios certos, conquista backlinks e guarda a prova de cada resultado."
+    },
+    "image": "/images/products/footprint-yourgenlab-com.webp",
+    "alt": {
+      "en": "Screenshot of the Footprint landing page",
+      "pt": "Captura de ecrã da página inicial do Footprint"
     }
   }
 ]
