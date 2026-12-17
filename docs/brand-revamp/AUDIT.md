@@ -60,8 +60,8 @@ The 67 files comprise 5 Markdown, 11 HTML, 1 JSX, 1 JS, 19 PNG, 23 SVG, 2 CSS an
 | São Miguel Bus | saomiguelbus.com | live |
 | Your GenLab | yourgenlab.com | live |
 | djast.dev | djast.dev | live |
-| Bluesky Copilot | bskycopilot.com | live |
-| Kunopilot | kunopilot.com | in-development |
+| Bluesky Copilot | bskycopilot.com | live (since rebranded as Kunopilot; kept as a `rebranded` card linking to kunopilot.com) |
+| Kunopilot | kunopilot.com | in-development (now live; see `src/content/products.json`) |
 | AIssue | aissue.yourgenlab.com | in-development (now live at aissue.dev; see `src/content/products.json`) |
 
 Statuses and product claims above describe the handoff data, not independently verified product availability. Preserve the supplied names and URLs; confirm claims before publication.

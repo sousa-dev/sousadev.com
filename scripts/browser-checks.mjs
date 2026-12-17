@@ -17,7 +17,7 @@ import { launch, serveDist } from './browser-lib.mjs';
 const productData = JSON.parse(readFileSync(new URL('../src/content/products.json', import.meta.url), 'utf8'));
 const PRODUCT_TOTAL = productData.length;
 const PRODUCT_LIVE = productData.filter((p) => p.status === 'live').length;
-const PRODUCT_DEV = productData.filter((p) => p.status === 'in-development').length;
+const PRODUCT_SOON = productData.filter((p) => p.status === 'coming-soon').length;
 
 const results = [];
 const record = (name, ok, detail = '') => {
@@ -465,14 +465,14 @@ try {
     const total = await page.locator('.catalogue__item').count();
     await page.locator('[data-filter-value="live"]').click();
     const liveVisible = await page.locator('.catalogue__item:not([hidden])').count();
-    await page.locator('[data-filter-value="in-development"]').click();
-    const devVisible = await page.locator('.catalogue__item:not([hidden])').count();
+    await page.locator('[data-filter-value="coming-soon"]').click();
+    const soonVisible = await page.locator('.catalogue__item:not([hidden])').count();
     await page.locator('[data-filter-value="all"]').click();
     const allVisible = await page.locator('.catalogue__item:not([hidden])').count();
     record(
       'product filter matches the data counts',
-      total === PRODUCT_TOTAL && liveVisible === PRODUCT_LIVE && devVisible === PRODUCT_DEV && allVisible === PRODUCT_TOTAL,
-      `total ${total}, live ${liveVisible}, dev ${devVisible}`,
+      total === PRODUCT_TOTAL && liveVisible === PRODUCT_LIVE && soonVisible === PRODUCT_SOON && allVisible === PRODUCT_TOTAL,
+      `total ${total}, live ${liveVisible}, soon ${soonVisible}`,
     );
 
     const pressed = await page.locator('[data-filter-value="all"]').getAttribute('aria-pressed');

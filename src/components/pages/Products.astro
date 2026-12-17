@@ -12,19 +12,24 @@ interface Props {
 const { locale } = Astro.props;
 const t = useTranslations(locale);
 
-// Counts come from the data, so the labels cannot contradict the cards.
+// Counts come from the data, so the labels cannot contradict the cards. A
+// status with no products gets no filter and no mention in the summary.
 const filters = [
-  { value: 'all', label: t.products.filterAll, count: productCounts.all },
+  { value: 'all', label: t.products.filterAll, count: productCounts.cards },
   { value: 'live', label: t.products.filterLive, count: productCounts.live },
   { value: 'coming-soon', label: t.products.filterSoon, count: productCounts.comingSoon },
   { value: 'in-development', label: t.products.filterDev, count: productCounts.inDevelopment },
-];
+  { value: 'rebranded', label: t.products.filterRebranded, count: productCounts.rebranded },
+].filter((filter) => filter.count > 0);
 const summary = [
-  fill(t.products.countAll, { n: productCounts.all }),
-  fill(t.products.countLive, { n: productCounts.live }),
-  fill(t.products.countSoon, { n: productCounts.comingSoon }),
-  fill(t.products.countDev, { n: productCounts.inDevelopment }),
-].join(' · ');
+  [t.products.countAll, productCounts.all],
+  [t.products.countLive, productCounts.live],
+  [t.products.countSoon, productCounts.comingSoon],
+  [t.products.countDev, productCounts.inDevelopment],
+]
+  .filter(([, n]) => (n as number) > 0)
+  .map(([text, n]) => fill(text as string, { n: n as number }))
+  .join(' · ');
 ---
 
 <section class="intro">

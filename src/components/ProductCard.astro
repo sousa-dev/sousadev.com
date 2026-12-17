@@ -18,7 +18,10 @@ const statusLabel = isLive
   ? t.products.statusLive
   : product.status === 'coming-soon'
     ? t.products.statusSoon
-    : t.products.statusDev;
+    : product.status === 'rebranded'
+      ? t.products.statusRebranded
+      : t.products.statusDev;
+const statusClass = isLive ? 'is-live' : product.status === 'rebranded' ? 'is-rebranded' : 'is-dev';
 ---
 
 <a
@@ -62,7 +65,7 @@ const statusLabel = isLive
       <Heading class="product__name">{product.name}</Heading>
       <span class="product__tags">
         {product.isNew && <span class="product__status is-new">{t.products.badgeNew}</span>}
-        <span class:list={['product__status', isLive ? 'is-live' : 'is-dev']}>{statusLabel}</span>
+        <span class:list={['product__status', statusClass]}>{statusLabel}</span>
       </span>
     </div>
     <p class="product__desc">{product.description[locale]}</p>
@@ -154,6 +157,7 @@ const statusLabel = isLive
   }
   .product__status.is-live { color: var(--signal); border: 1px solid var(--status-live-border); }
   .product__status.is-new { background: var(--green); color: var(--text-on-green); border: 1px solid var(--green); }
+  .product__status.is-rebranded { color: var(--body-dark); border: 1px solid var(--border-strong); }
   .product__status.is-dev { color: var(--amber-on-ink); border: 1px solid var(--status-dev-border); }
 
   .product__desc {

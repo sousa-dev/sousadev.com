@@ -59,7 +59,7 @@ try {
   const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const desktop = await desktopContext.newPage();
   await desktop.goto(`${server.origin}/products`);
-  await desktop.locator('[data-filter-value="in-development"]').click();
+  await desktop.locator('[data-filter-value="rebranded"]').click();
   await scan('/products filtered @1440', desktop);
 
   await desktop.goto(`${server.origin}/contact`);

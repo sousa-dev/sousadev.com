@@ -32,6 +32,38 @@
     }
   },
   {
+    "name": "Kunopilot",
+    "url": "https://kunopilot.com",
+    "domain": "kunopilot.com",
+    "status": "live",
+    "isNew": true,
+    "description": {
+      "en": "Schedule Bluesky posts and threads for the hours your audience engages, see what works, and let your AI agent draft and schedule through the built-in MCP server.",
+      "pt": "Agende publicações e threads no Bluesky para as horas em que a sua audiência interage, veja o que resulta e deixe o seu agente de IA escrever e agendar através do servidor MCP integrado."
+    },
+    "image": "/images/products/kunopilot-com.webp",
+    "alt": {
+      "en": "Screenshot of the Kunopilot landing page",
+      "pt": "Captura de ecrã da página inicial do Kunopilot"
+    }
+  },
+  {
+    "name": "VaiVeo",
+    "url": "https://vaiveo.sousadev.com",
+    "domain": "vaiveo.sousadev.com",
+    "status": "live",
+    "isNew": true,
+    "description": {
+      "en": "Tracks every piece of equipment across warehouses, job sites and clients, works out the cost per location and emails the monthly reports for you.",
+      "pt": "Acompanha cada equipamento entre armazéns, obras e clientes, calcula o custo por localização e envia os relatórios mensais por email."
+    },
+    "image": "/images/products/vaiveo-sousadev-com.webp",
+    "alt": {
+      "en": "Screenshot of the VaiVeo landing page",
+      "pt": "Captura de ecrã da página inicial do VaiVeo"
+    }
+  },
+  {
     "name": "São Miguel Bus",
     "url": "https://saomiguelbus.com",
     "domain": "saomiguelbus.com",
@@ -77,36 +109,6 @@
     }
   },
   {
-    "name": "Bluesky Copilot",
-    "url": "https://bskycopilot.com",
-    "domain": "bskycopilot.com",
-    "status": "live",
-    "description": {
-      "en": "Scheduling and analytics for Bluesky.",
-      "pt": "Agendamento de publicações e análise de resultados no Bluesky."
-    },
-    "image": "/images/products/bskycopilot-com.webp",
-    "alt": {
-      "en": "Screenshot of the Bluesky Copilot landing page",
-      "pt": "Captura de ecrã da página inicial do Bluesky Copilot"
-    }
-  },
-  {
-    "name": "Kunopilot",
-    "url": "https://kunopilot.com",
-    "domain": "kunopilot.com",
-    "status": "in-development",
-    "description": {
-      "en": "Draft, schedule and post across Bluesky, Threads and X from one composer, with an AI copilot grounded in your own history.",
-      "pt": "Escreva, agende e publique no Bluesky, Threads e X num único editor, com um assistente de IA que usa o seu histórico como referência."
-    },
-    "image": "/images/products/kunopilot-com.webp",
-    "alt": {
-      "en": "Screenshot of the Kunopilot landing page",
-      "pt": "Captura de ecrã da página inicial do Kunopilot"
-    }
-  },
-  {
     "name": "Ponteiro",
     "url": "https://ponteiro.sousadev.com",
     "domain": "ponteiro.sousadev.com",
@@ -134,6 +136,21 @@
     "alt": {
       "en": "Screenshot of the Footprint landing page",
       "pt": "Captura de ecrã da página inicial do Footprint"
+    }
+  },
+  {
+    "name": "Bluesky Copilot",
+    "url": "https://kunopilot.com",
+    "domain": "kunopilot.com",
+    "status": "rebranded",
+    "description": {
+      "en": "Now Kunopilot: the same Bluesky scheduling and analytics app, with the same accounts, under a new name.",
+      "pt": "Agora chama-se Kunopilot: a mesma aplicação de agendamento e análise para o Bluesky, com as mesmas contas e um novo nome."
+    },
+    "image": "/images/products/bskycopilot-com.webp",
+    "alt": {
+      "en": "Screenshot of the former Bluesky Copilot landing page",
+      "pt": "Captura de ecrã da antiga página inicial do Bluesky Copilot"
     }
   }
 ]

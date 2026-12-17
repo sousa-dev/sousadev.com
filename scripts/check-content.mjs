@@ -33,12 +33,16 @@ const ptServiceTitles = new Map([
 // the production copy is expected to match these values instead.
 const ownerUpdates = new Map([
   ['AIssue', { url: 'https://aissue.dev', domain: 'aissue.dev', status: 'live' }],
+  ['Kunopilot', { status: 'live' }],
+  // Rebranded to Kunopilot: the card stays, marked as such, and links to the new site.
+  ['Bluesky Copilot', { url: 'https://kunopilot.com', domain: 'kunopilot.com', status: 'rebranded' }],
 ]);
 
 // Products added by the owner after the handoff. They are not in lda/content,
 // so the contract below checks their fields directly.
 const ownerAdditions = new Map([
   ['Sitio', { url: 'https://sitio.page', domain: 'sitio.page', status: 'live' }],
+  ['VaiVeo', { url: 'https://vaiveo.sousadev.com', domain: 'vaiveo.sousadev.com', status: 'live' }],
   ['Ponteiro', { url: 'https://ponteiro.sousadev.com', domain: 'ponteiro.sousadev.com', status: 'coming-soon' }],
   ['Footprint', { url: 'https://footprint.yourgenlab.com', domain: 'footprint.yourgenlab.com', status: 'coming-soon' }],
 ]);
@@ -104,7 +108,7 @@ for (const service of services) {
 }
 
 // Products contract: names, URLs, domains and statuses must match the handoff.
-const STATUSES = new Set(['live', 'coming-soon', 'in-development']);
+const STATUSES = new Set(['live', 'coming-soon', 'in-development', 'rebranded']);
 if (products.length !== handoffProducts.length + ownerAdditions.size) {
   problems.push('products.json no longer has the six supplied products plus the owner additions');
 }

@@ -43,8 +43,12 @@ const fileFor = (product) => `${product.domain.replace(/\./g, '-')}.webp`;
 // Optional product names on the command line limit the run, so one changed
 // landing page can be recaptured without touching the others.
 const only = process.argv.slice(2).map((name) => name.toLowerCase());
+// A rebranded product's old landing page no longer exists, so its last real
+// screenshot is kept and never recaptured.
 const products = JSON.parse(await readFile(dataPath, 'utf8')).filter(
-  (product) => only.length === 0 || only.includes(product.name.toLowerCase()),
+  (product) =>
+    product.status !== 'rebranded' &&
+    ( only.length === 0 || only.includes(product.name.toLowerCase())),
 );
 await mkdir(outDir, { recursive: true });
 
