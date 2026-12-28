@@ -1,0 +1,35 @@
+# Receives the blog hub's pings and stores its posts (server/blog-server.mjs).
+# Installed to /etc/systemd/system/ by scripts/deploy.sh; edit it here, not on
+# the server. The key lives in /etc/sousadev/blog.env (root-only, never in the
+# repo). Port 8788 is taken by the API on the same machine. Without that file the service still runs and answers 503.
+[Unit]
+Description=sousadev.com blog hub receiver
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Not DynamicUser: the build runs as ubuntu and reads the same files.
+User=ubuntu
+ExecStart=/usr/bin/node /srv/sousadev/current/server/blog-server.mjs
+EnvironmentFile=-/etc/sousadev/blog.env
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=8790 BLOG_CONTENT_DIR=/var/lib/sousadev-blog
+StateDirectory=sousadev-blog
+Restart=always
+RestartSec=2
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

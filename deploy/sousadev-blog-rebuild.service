@@ -1,0 +1,18 @@
+# Rebuilds and redeploys sousadev.com after a blog hub ping. Started by
+# sousadev-blog-rebuild.path. Installed by scripts/deploy.sh.
+# The hub is not told about a failed build: check journalctl -u sousadev-blog-rebuild
+[Unit]
+Description=Rebuild sousadev.com with the latest blog posts
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/sousadev.com
+Environment="GIT_SSH_COMMAND=ssh -o BatchMode=yes"
+# Before the build, so a ping that arrives during it is not lost.
+ExecStartPre=/usr/bin/rm -f /var/lib/sousadev-blog/rebuild
+ExecStart=/home/ubuntu/sousadev.com/scripts/auto-deploy.sh --force
+TimeoutStartSec=25min
+Nice=10

@@ -1,0 +1,10 @@
+# Starts a rebuild when the blog receiver leaves its flag. systemd looks at the
+# flag again when a build ends, so one written during a build starts one more.
+[Unit]
+Description=Watch for blog changes that need a rebuild of sousadev.com
+
+[Path]
+PathExists=/var/lib/sousadev-blog/rebuild
+
+[Install]
+WantedBy=multi-user.target

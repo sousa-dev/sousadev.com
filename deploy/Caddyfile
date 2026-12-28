@@ -43,6 +43,15 @@ sousadev.com {
 		}
 	}
 
+	# Blog hub pings: server/blog-server.mjs under systemd. The hub follows no
+	# redirects, so this path must never be redirected.
+	handle /api/blog-hub/sync {
+		request_body {
+			max_size 64KB
+		}
+		reverse_proxy 127.0.0.1:8790
+	}
+
 	handle {
 		# Hashed build assets never change; everything else revalidates.
 		@hashed path /_astro/*
