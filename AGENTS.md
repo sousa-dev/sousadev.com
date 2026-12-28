@@ -43,7 +43,7 @@ Preserve the supplied `lda/` files during implementation. Copy the selected asse
 
 ## Working and verifying
 
-Use `npm run verify` for the application (tokens, content, copy rules, types, build, output), `npm run test:browser`, `npm run test:a11y` and `npm run test:lighthouse` for the browser-based checks, and `npm run check:handoff` for the original package in `lda/`. `npm run dev` serves the new site; `python3 -m http.server 8000 --bind 127.0.0.1` still serves the legacy site and the bundled design references. Every command is listed in `README.md`.
+Use `npm run verify` for the application (tokens, content, copy rules, types, build, output), `npm run test:browser`, `npm run test:a11y` and `npm run test:lighthouse` for the browser-based checks, and `npm run check:handoff` for the original package in `lda/`. `npm run dev` serves the new site; `python3 -m http.server 8000 --bind 127.0.0.1` still serves the legacy site and the bundled design references. Every command is listed in `README.md`. Posts from the blog hub are read at build time from outside the repository (README, "Posts from the blog hub"): never write hub content here, and never let a hub post fail the build.
 
 Take one bounded task from the implementation plan and state its scope. Keep shared tokens, route helpers, content schemas and package configuration coordinated if work is assigned to multiple agents. Missing launch inputs block dependent launch work, not unrelated development. Record decisions and outstanding dependencies in the existing documents instead of proliferating competing plans.
 

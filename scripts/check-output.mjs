@@ -18,7 +18,7 @@ import path from 'node:path';
 import { readArticles } from './article-frontmatter.mjs';
 
 const root = process.cwd();
-const dist = path.join(root, 'dist');
+const dist = path.resolve(root, process.env.DIST_DIR || 'dist');
 const problems = [];
 const notes = [];
 
@@ -107,8 +107,11 @@ for (const page of pages) {
     if (!html.includes('id="proposal"')) problems.push(`${page.url} does not end with the CTA block`);
   }
 
+  // Titles and summaries from the blog hub are not ours to police, and a post
+  // about jQuery must not block every deploy.
+  const authored = html.replace(/<li\b[^>]*\bdata-hub-post\b[\s\S]*?<\/li>/g, '');
   for (const rule of FORBIDDEN) {
-    if (rule.test.test(html)) problems.push(`${page.url} contains forbidden content [${rule.id}]`);
+    if (rule.test.test(authored)) problems.push(`${page.url} contains forbidden content [${rule.id}]`);
   }
 }
 
@@ -136,6 +139,7 @@ async function* walk(dir) {
 }
 for await (const file of walk(dist)) {
   const relative = path.relative(dist, file);
+  if (/^(pt\/)?blog\//.test(relative)) continue; // Article slugs, not handoff folders.
   if (/(^|\/)(_src|lda)\//.test(relative) || /support\.js$|ios-frame\.jsx$|\.dc\.html$/.test(relative)) {
     problems.push(`handoff or preview artefact in dist: ${relative}`);
   }
@@ -242,7 +246,7 @@ for (const page of pages) {
   const expected = `https://sousadev.com${page.url}`;
   if (!sitemap.includes(`<loc>${expected}</loc>`)) problems.push(`sitemap is missing ${expected}`);
 }
-if (/404/.test(sitemap)) problems.push('sitemap should not list the 404 pages');
+if (/\/404<\/loc>/.test(sitemap)) problems.push('sitemap should not list the 404 pages');
 
 for (const note of notes) console.log(note);
 if (problems.length > 0) {

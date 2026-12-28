@@ -4,7 +4,7 @@ import Button from '../Button.astro';
 import CTABlock from '../CTABlock.astro';
 import { useTranslations, formatDate, type Locale } from '../../lib/i18n';
 import { path, articlePath } from '../../lib/routes';
-import { getArticles, articleSlug } from '../../lib/blog';
+import { getArticles, articleSlug, isHubArticle } from '../../lib/blog';
 
 interface Props {
   locale: Locale;
@@ -38,7 +38,7 @@ const articles = await getArticles(locale);
       ) : (
         <ul class="list">
           {articles.map((article) => (
-            <li class="list__item">
+            <li class="list__item" data-hub-post={isHubArticle(article) || undefined}>
               <a href={articlePath(locale, articleSlug(article))}>
                 <p class="list__date label label--sm">
                   <time datetime={article.data.pubDate.toISOString()}>

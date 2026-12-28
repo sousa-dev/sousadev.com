@@ -4,7 +4,7 @@ import CTABlock from '../CTABlock.astro';
 import Eyebrow from '../Eyebrow.astro';
 import { useTranslations, formatDate, fill, otherLocale, type Locale } from '../../lib/i18n';
 import { path } from '../../lib/routes';
-import { readingMinutes, type Article } from '../../lib/blog';
+import { isHubArticle, readingMinutes, type Article } from '../../lib/blog';
 
 interface Props {
   locale: Locale;
@@ -16,7 +16,8 @@ interface Props {
 const { locale, article, untranslated = false } = Astro.props;
 const t = useTranslations(locale);
 const other = otherLocale(locale);
-const { Content } = await render(article);
+const hub = isHubArticle(article) ? article : undefined;
+const Content = isHubArticle(article) ? undefined : (await render(article)).Content;
 const minutes = readingMinutes(article.body ?? '');
 ---
 
@@ -32,6 +33,14 @@ const minutes = readingMinutes(article.body ?? '');
         </time>
         <span aria-hidden="true">·</span>
         <span>{fill(t.blog.readingTime, { n: minutes })}</span>
+        {
+          hub?.author && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{hub.author}</span>
+            </>
+          )
+        }
       </p>
       {
         untranslated && (
@@ -42,8 +51,21 @@ const minutes = readingMinutes(article.body ?? '');
       }
     </header>
 
+    {
+      hub?.cover && (
+        <img
+          class="article__cover"
+          src={hub.cover.src}
+          alt={hub.cover.alt}
+          width={hub.cover.width}
+          height={hub.cover.height}
+          decoding="async"
+        />
+      )
+    }
+
     <div class="article__body measure">
-      <Content />
+      {Content ? <Content /> : <Fragment set:html={hub?.html} />}
     </div>
 
     <p class="article__back">
@@ -66,9 +88,11 @@ const minutes = readingMinutes(article.body ?? '');
     flex-direction: column;
     gap: var(--s-4);
     max-width: 900px;
+    overflow-wrap: anywhere;
   }
   .article__meta {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--s-2);
     color: var(--label-dark);
   }
@@ -79,9 +103,25 @@ const minutes = readingMinutes(article.body ?? '');
     font-size: var(--text-ui);
     color: var(--body-dark);
   }
-  .article__note a { color: var(--signal); }
+  .article__note a { color: var(--signal); text-decoration: underline; }
 
-  .article__body { display: flex; flex-direction: column; gap: var(--s-5); color: var(--body-dark); }
+  .article__cover {
+    width: 100%;
+    max-width: 900px;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+  }
+
+  .article__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+    color: var(--body-dark);
+    overflow-wrap: break-word;
+  }
+  /* Flex items: let wide code and tables scroll instead of widening the page. */
+  .article__body > :global(*) { min-width: 0; max-width: 100%; }
   .article__body :global(h2) {
     color: var(--text-on-ink);
     font-size: var(--text-h3);
@@ -89,6 +129,7 @@ const minutes = readingMinutes(article.body ?? '');
     margin-top: var(--s-4);
   }
   .article__body :global(h3) { color: var(--text-on-ink); font-size: var(--text-lead); }
+  .article__body :global(:is(h4, h5, h6)) { color: var(--text-on-ink); font-size: var(--text-body); }
   .article__body :global(a) { color: var(--signal); text-decoration: underline; }
   .article__body :global(ul),
   .article__body :global(ol) { padding-left: var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); }
@@ -106,6 +147,31 @@ const minutes = readingMinutes(article.body ?? '');
     border-radius: var(--r-md);
     padding: var(--s-5);
     overflow-x: auto;
+  }
+  .article__body :global(pre code) { background: none; border: 0; padding: 0; }
+  .article__body :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--r-md);
+  }
+  .article__body :global(.table-scroll) { overflow-x: auto; }
+  .article__body :global(table) { width: 100%; border-collapse: collapse; font-size: var(--text-ui); }
+  .article__body :global(:is(th, td)) {
+    border-bottom: 1px solid var(--border);
+    min-width: 7em;
+    padding: var(--s-2) var(--s-3);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: normal;
+  }
+  .article__body :global(th) { color: var(--text-on-ink); font-weight: 600; }
+  .article__body :global(.sr-only) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .article__body :global(blockquote) {
     border-left: 2px solid var(--green);

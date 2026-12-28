@@ -28,7 +28,9 @@ Node 22.23.4+ (required by Astro 7.4.6 and later; the `astro` CLI refuses to run
 | `npm run check:output` | Post-build: routes, one h1, canonical/hreflang, JSON-LD, CTA on every page, preserved legal URLs, social images, byte budgets |
 | `npm run check:handoff` | `python3 scripts/audit_handoff.py`, validates the original package in `lda/` |
 | `npm run test:server` | Unit tests for the proposal endpoint: validation, honeypot, rate limit, unconfigured provider, no-JS HTML answer, escaping |
-| `npm run verify` | Tokens, content, copy, types, endpoint tests, build and output checks in one pass |
+| `npm run verify` | Tokens, content, copy, types, endpoint tests, build, output and blog hub checks in one pass |
+| `npm run test:hub` | Builds the site with posts from a mock blog hub into `reports/hub-dist` and checks the result (part of `verify`). `DIST_DIR=reports/hub-dist npm run test:a11y` scans that build |
+| `npm run blog:sync` | Copies the posts from the blog hub by hand (see "Posts from the blog hub") |
 | `npm run test:browser` | Functional checks in Chromium: mobile nav, language switch, ProjectFlow, filters, form states, no-JS behaviour, responsive overflow |
 | `npm run test:a11y` | axe-core across every route, both languages, at 1440 and 390, plus interaction states. Writes `reports/axe.json` |
 | `npm run test:lighthouse` | Lighthouse mobile on four pages against the built output. Writes `reports/lighthouse-*.json` |
@@ -68,6 +70,24 @@ No component changes are needed for routine content work.
 ## The proposal form
 
 The site is static; delivery is a separate function in `server/proposal-handler.mjs`, served by a plain Node server (`server/node-server.mjs`) on the self-hosted machine, with unused adapters kept for Cloudflare Pages (`functions/api/proposal.js`) and Vercel (`api/proposal.mjs`). It validates the same contract the browser validates, checks a honeypot, rate limits per client, optionally verifies a Cloudflare Turnstile token (`PUBLIC_TURNSTILE_SITE_KEY` at build time, `TURNSTILE_SECRET_KEY` on the server), and sends through Resend when `RESEND_API_KEY`, `PROPOSAL_TO` and `PROPOSAL_FROM` are set. With no provider configured it answers 503 and the form says nothing was sent. It never reports a delivery it cannot prove, and it never logs message bodies. See `.env.example`.
+
+## Posts from the blog hub
+
+Posts written in the [SousaDev blog hub](https://api.sousadev.com/api/v1/blog/guide/) appear beside the articles in `src/content/blog/`. The site stays static:
+
+1. The hub sends a signed ping to `POST /api/blog-hub/sync`. `server/blog-server.mjs` (`sousadev-blog`, 127.0.0.1:8790) checks it and copies the posts, scheduled ones included, into `/var/lib/sousadev-blog/`. Nothing from the hub is written to this repository.
+2. It leaves a `rebuild` flag there. `sousadev-blog-rebuild.path` sees it and runs `scripts/auto-deploy.sh --force`.
+3. The build reads the files from `BLOG_CONTENT_DIR` (`src/lib/hub.ts`) and includes only posts whose time has come. A post therefore appears a few minutes after its time, never before.
+
+Raw HTML in a post is dropped and only http, https, mailto and relative links are kept (`src/lib/hub-markdown.ts`). A post that cannot be used is skipped with a `[blog-hub]` line in the build log. If an article of this repository has the same slug, it wins and the hub is told. `pt-PT` translations appear under `/pt/blog`; a post without one is not listed in Portuguese.
+
+The key is in `/etc/sousadev/blog.env` (root-only, `BLOG_HUB_KEY=...`). Without it, pings get 503. After changing it, run `sudo systemctl restart sousadev-blog`. To run a sync by hand on the server:
+
+```bash
+sudo systemd-run --pipe --wait --collect --uid=ubuntu -p EnvironmentFile=/etc/sousadev/blog.env -p WorkingDirectory=/home/ubuntu/sousadev.com -E BLOG_CONTENT_DIR=/var/lib/sousadev-blog /usr/bin/node scripts/blog-sync.mjs
+```
+
+The hub is not told when a build fails: look at `journalctl -u sousadev-blog-rebuild`. The nightly deploy tries again. Every ping publishes a release, so `scripts/deploy.sh rollback` may go back to the same commit, and the next ping deploys `main` again: to undo a bad commit, revert it on `main`.
 
 ## Deployment
 

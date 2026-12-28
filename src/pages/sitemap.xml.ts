@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
-import { LOCALES, type Locale } from '../lib/i18n';
+import { LOCALES, otherLocale, type Locale } from '../lib/i18n';
 import { ROUTES, path, articlePath, absolute, type RouteKey } from '../lib/routes';
-import { getArticles, articleSlug } from '../lib/blog';
+import { getArticles, getTranslation, articleSlug } from '../lib/blog';
 
 /**
  * Built from the same route helper the links use, so the sitemap cannot drift
@@ -22,9 +22,22 @@ export const GET: APIRoute = async () => {
   for (const locale of LOCALES) {
     const articles = await getArticles(locale as Locale);
     for (const article of articles) {
+      const other = otherLocale(locale as Locale);
+      const translation = await getTranslation(article, other);
+      const versions = [
+        { hreflang: locale, article },
+        ...(translation ? [{ hreflang: other, article: translation }] : []),
+      ];
       entries.push({
         loc: absolute(articlePath(locale as Locale, articleSlug(article))),
-        alternates: [],
+        // Alternates only when there is more than one language to list.
+        alternates:
+          versions.length > 1
+            ? versions.map((version) => ({
+                hreflang: version.hreflang,
+                href: absolute(articlePath(version.hreflang as Locale, articleSlug(version.article))),
+              }))
+            : [],
       });
     }
   }

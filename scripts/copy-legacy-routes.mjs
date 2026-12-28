@@ -11,7 +11,7 @@ import { copyFile, mkdir, access } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = process.cwd();
-const dist = path.join(root, 'dist');
+const dist = path.resolve(root, process.env.DIST_DIR || 'dist');
 
 const LEGACY = [
   'privacy-policy.html',

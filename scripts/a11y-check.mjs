@@ -6,11 +6,22 @@
  * Run: npm run build && npm run test:a11y
  */
 import { AxeBuilder } from '@axe-core/playwright';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { launch, serveDist } from './browser-lib.mjs';
 
 const ROUTES = ['', 'services', 'process', 'products', 'about', 'blog', 'vibe-code-audit', 'verify', 'contact', 'privacy', '404'];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+
+/** Articles in the build, if any. */
+async function articleUrls() {
+  const urls = [];
+  for (const base of ['blog', 'pt/blog']) {
+    const entries = await readdir(path.resolve(process.env.DIST_DIR || 'dist', base), { withFileTypes: true });
+    urls.push(...entries.filter((entry) => entry.isDirectory()).map((entry) => `/${base}/${entry.name}`));
+  }
+  return urls;
+}
 
 const server = await serveDist(4323);
 const browser = await launch();
@@ -36,13 +47,13 @@ try {
     // axe-core/playwright requires a context-created page.
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await context.newPage();
-    for (const route of ROUTES) {
-      for (const prefix of ['', '/pt']) {
-        const url = `${prefix}/${route}`.replace(/\/$/, '') || '/';
-        await page.goto(`${server.origin}${url}`);
-        await page.waitForTimeout(120);
-        await scan(`${url} @${width}`, page);
-      }
+    const urls = ROUTES.flatMap((route) =>
+      ['', '/pt'].map((prefix) => `${prefix}/${route}`.replace(/\/$/, '') || '/'),
+    );
+    for (const url of [...urls, ...(await articleUrls())]) {
+      await page.goto(`${server.origin}${url}`);
+      await page.waitForTimeout(120);
+      await scan(`${url} @${width}`, page);
     }
     await context.close();
   }

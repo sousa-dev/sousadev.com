@@ -4,7 +4,7 @@ import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import PageLoader from '../components/PageLoader.astro';
-import { useTranslations, otherLocale, LOCALES, type Locale } from '../lib/i18n';
+import { useTranslations, otherLocale, DEFAULT_LOCALE, LOCALES, type Locale } from '../lib/i18n';
 import { path, absolute, SITE_URL, type RouteKey } from '../lib/routes';
 
 interface Props {
@@ -19,6 +19,9 @@ interface Props {
   alternates?: { locale: Locale; href: string }[];
   canonical?: string;
   ogImage?: string;
+  ogType?: 'website' | 'article';
+  /** Pixel size of `ogImage`, when it is not one of the 1200x630 cards. */
+  ogImageSize?: { width?: number; height?: number };
   /** Extra JSON-LD, merged after the Organization node every page carries. */
   structuredData?: Record<string, unknown>[];
   noindex?: boolean;
@@ -38,6 +41,8 @@ const {
   alternates,
   canonical,
   ogImage,
+  ogType = 'website',
+  ogImageSize = { width: 1200, height: 630 },
   structuredData = [],
   noindex = false,
   detectLocale = true,
@@ -73,7 +78,10 @@ const organization = {
   sameAs: ['https://www.linkedin.com/in/henriquecsousa/', 'https://github.com/sousa-dev'],
 };
 
-const jsonLd = [organization, ...structuredData];
+// `<` is escaped so that no text in the data can close the script element.
+const jsonLd = JSON.stringify([organization, ...structuredData]).replace(/</g, '\\u003c');
+// The main language when the page exists in it.
+const defaultHref = (hreflangs.find((alt) => alt.locale === DEFAULT_LOCALE) ?? hreflangs[0]).href;
 
 // Browser-language redirect, EN pages only, and only towards a PT page that
 // really exists (an untranslated article advertises no PT alternate). PT pages
@@ -95,17 +103,17 @@ const ptHref = locale === 'en' && detectLocale ? ptAlternate : undefined;
     {noindex && <meta name="robots" content="noindex, follow" />}
 
     {hreflangs.map((alt) => <link rel="alternate" hreflang={alt.locale} href={absolute(alt.href)} />)}
-    <link rel="alternate" hreflang="x-default" href={absolute(hreflangs[0].href)} />
+    <link rel="alternate" hreflang="x-default" href={absolute(defaultHref)} />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={t.seo.siteName} />
     <meta property="og:locale" content={locale === 'pt' ? 'pt_PT' : 'en_GB'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={absolute(ogPath)} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    {ogImageSize.width && <meta property="og:image:width" content={String(ogImageSize.width)} />}
+    {ogImageSize.height && <meta property="og:image:height" content={String(ogImageSize.height)} />}
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -130,7 +138,7 @@ const ptHref = locale === 'en' && detectLocale ? ptAlternate : undefined;
       crossorigin
     />
 
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+    <script type="application/ld+json" set:html={jsonLd} is:inline />
 
     <!--
       Self-hosted Umami analytics (deploy/Caddyfile, /srv/umami): cookieless,

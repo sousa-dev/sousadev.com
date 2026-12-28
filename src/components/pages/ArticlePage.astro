@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleBody from './Article.astro';
+import { otherLocale, type Locale } from '../../lib/i18n';
+import { articleSlug, getTranslation, isHubArticle, type Article } from '../../lib/blog';
+import { articlePath, path, absolute } from '../../lib/routes';
+import { articleOgImage } from '../../lib/og';
+
+interface Props {
+  locale: Locale;
+  article: Article;
+}
+
+const { locale, article } = Astro.props;
+const other = otherLocale(locale);
+const translation = await getTranslation(article, other);
+const translatedHref = translation ? articlePath(other, articleSlug(translation)) : undefined;
+const href = articlePath(locale, articleSlug(article));
+
+// Only routes that exist are advertised: an untranslated article emits a single
+// hreflang and sends the language switch to the other language's index.
+const alternates = [
+  { locale, href },
+  ...(translatedHref ? [{ locale: other, href: translatedHref }] : []),
+];
+
+const ogImage = articleOgImage(locale, articleSlug(article), article.data.ogImage);
+const hub = isHubArticle(article) ? article : undefined;
+const { title, description, pubDate } = article.data;
+// A post edited while it waited in the queue was not modified after publication.
+const modified = new Date(Math.max(pubDate.valueOf(), article.data.updatedDate?.valueOf() ?? 0));
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: title,
+    description,
+    datePublished: pubDate.toISOString(),
+    dateModified: modified.toISOString(),
+    inLanguage: locale === 'pt' ? 'pt-PT' : locale,
+    image: absolute(ogImage),
+    mainEntityOfPage: absolute(href),
+    author: hub?.author
+      ? { '@type': 'Person', name: hub.author }
+      : { '@type': 'Organization', name: 'Sousa Dev' },
+    publisher: { '@type': 'Organization', name: 'Sousa Dev' },
+    ...(hub?.tags.length ? { keywords: hub.tags.join(', ') } : {}),
+  },
+];
+---
+
+<Base
+  locale={locale}
+  route="blog"
+  canonical={href}
+  langHref={translatedHref ?? path(other, 'blog')}
+  alternates={alternates}
+  title={`${title}, Sousa Dev`}
+  description={description}
+  ogType="article"
+  ogImage={ogImage}
+  ogImageSize={hub?.cover ? { width: hub.cover.width, height: hub.cover.height } : undefined}
+  structuredData={structuredData}
+>
+  <ArticleBody locale={locale} article={article} untranslated={!translatedHref} />
+</Base>
