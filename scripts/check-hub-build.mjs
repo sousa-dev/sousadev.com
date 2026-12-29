@@ -58,6 +58,7 @@ try {
       },
     }),
     hubPost('english', { slug: 'english-only' }),
+    hubPost('nosummary', { slug: 'no-summary', title: 'Q & A \u000b[draft]', summary: '', publish_at: '2026-01-14T14:00:00Z' }),
     hubPost('future', { slug: 'future-post', title: 'Future title', publish_at: '2999-01-01T00:00:00Z' }),
   ];
   const { errors } = await syncBlog({ key: KEY, hubUrl: HUB, dir, fetchImpl: hub.fetch });
@@ -94,6 +95,12 @@ try {
     const posting = nodes.find((entry) => entry['@type'] === 'BlogPosting');
     assert.equal(posting.datePublished, '2026-01-15T14:00:00.000Z');
     assert.equal(posting.dateModified, '2026-02-01T09:00:00.000Z');
+    assert.ok(posting.headline.startsWith('T'));
+    assert.ok(posting.description);
+    assert.equal(posting.inLanguage, html === pt ? 'pt-PT' : 'en');
+    assert.deepEqual(posting.author, { '@type': 'Person', name: 'Example Author' });
+    assert.equal(posting.publisher.name, 'Sousa Dev');
+    assert.match(posting.publisher.logo.url, /^https:\/\/sousadev\.com\/logo\//);
     assert.match(posting.image, /^https:\/\/sousadev\.com\/images\/blog\/[a-f0-9]+\.png$/);
   }
   assert.match(en, /rel="canonical" href="https:\/\/sousadev\.com\/blog\/fix-404-errors"/);
@@ -118,8 +125,28 @@ try {
   assert.match(entry, /hreflang="en" href="https:\/\/sousadev\.com\/blog\/fix-404-errors"/);
   assert.match(entry, /hreflang="pt" href="https:\/\/sousadev\.com\/pt\/blog\/fix-404-errors"/);
   assert.match(sitemap, /<loc>https:\/\/sousadev\.com\/blog\/english-only<\/loc>/);
+  assert.match(entry, /<lastmod>2026-02-01T09:00:00\.000Z<\/lastmod>/);
+  // Articles only: no date is made up for the other pages.
+  assert.equal(sitemap.match(/<lastmod>/g).length, 4);
 
-  console.log('Hub build check passed: live, translated, future and broken posts');
+  // Feeds, llms.txt and related posts: live posts of the right language only.
+  const links = (text) => [...text.matchAll(/<guid isPermaLink="true">([^<]+)</g)].map((match) => match[1]);
+  const [feedEn, feedPt, llms] = await Promise.all(['rss.xml', 'pt/rss.xml', 'llms.txt'].map(read));
+  assert.deepEqual(links(feedEn).sort(), ['english-only', 'fix-404-errors', 'no-summary'].map((slug) => `https://sousadev.com/blog/${slug}`));
+  assert.deepEqual(links(feedPt), ['https://sousadev.com/pt/blog/fix-404-errors']);
+  assert.match(feedEn, /Title &lt;\/script&gt;/);
+  assert.match(feedEn, /<title>Q &amp; A \[draft\]<\/title>/);
+  assert.match(en, /type="application\/rss\+xml"[^>]*href="https:\/\/sousadev\.com\/rss\.xml"/);
+  assert.match(pt, /type="application\/rss\+xml"[^>]*href="https:\/\/sousadev\.com\/pt\/rss\.xml"/);
+  for (const url of ['/blog/english-only', '/pt/blog/fix-404-errors', '/services', '/contact']) {
+    assert.ok(llms.includes(`](https://sousadev.com${url})`), url);
+  }
+  assert.match(llms, /- \[Q & A \\\[draft\\\]\]\(https:\/\/sousadev\.com\/blog\/no-summary\)\n/);
+  const related = (html) => [...(html.split('id="related-heading"')[1] ?? '').matchAll(/<a href="([^"]*\/blog\/[^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(related(en), ['/blog/english-only', '/blog/no-summary']);
+  assert.deepEqual(related(pt), []);
+
+  console.log('Hub build check passed: live, translated, future and broken posts, feeds, llms.txt and related posts');
 } finally {
   await rm(dir, { recursive: true, force: true });
 }

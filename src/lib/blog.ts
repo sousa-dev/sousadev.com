@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Locale } from './i18n';
-import { loadHubArticles, type HubArticle } from './hub.ts';
+import { isLive, loadHubArticles, type HubArticle } from './hub.ts';
 
 export type OwnArticle = CollectionEntry<'blog'>;
 /** An article of this repository, or a live post from the blog hub. */
@@ -12,11 +12,14 @@ async function loadArticles(): Promise<Article[]> {
   const own = (await getCollection('blog')).filter(
     (entry) => import.meta.env.DEV || entry.data.draft !== true,
   );
+  const now = new Date();
   const hub = await loadHubArticles({
     dir: process.env.BLOG_CONTENT_DIR,
+    now,
     ownSlugs: own.map(articleSlug),
   });
-  return [...own, ...hub].sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  const live = own.filter((entry) => import.meta.env.DEV || isLive(entry.data.pubDate, now));
+  return [...live, ...hub].sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
 let built: Promise<Article[]> | undefined;

@@ -238,6 +238,7 @@
     "publishedOn": "Published",
     "updatedOn": "Updated",
     "backToIndex": "All articles",
+    "related": "Related articles",
     "notTranslated": "This article is only available in English."
   },
   "audit": {

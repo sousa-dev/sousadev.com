@@ -57,8 +57,8 @@ interface Options {
 const SLUG = /^[A-Za-z0-9_-]{1,200}$/;
 const COVER_FILE = /^[a-f0-9]{8,64}\.(png|jpg|webp|gif)$/;
 
-/** The only place that decides whether a hub post is public yet. */
-const isLive = (publishAt: Date, now: Date) => publishAt.valueOf() <= now.valueOf();
+/** The only place that decides whether an article is public yet. */
+export const isLive = (publishAt: Date, now: Date) => publishAt.valueOf() <= now.valueOf();
 
 function parseDate(value: unknown, field: string): Date {
   const date = new Date(typeof value === 'string' ? value : NaN);

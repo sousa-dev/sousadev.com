@@ -2,13 +2,14 @@ import type { APIRoute } from 'astro';
 import { LOCALES, otherLocale, type Locale } from '../lib/i18n';
 import { ROUTES, path, articlePath, absolute, type RouteKey } from '../lib/routes';
 import { getArticles, getTranslation, articleSlug } from '../lib/blog';
+import { modifiedDate } from '../lib/discovery.ts';
 
 /**
  * Built from the same route helper the links use, so the sitemap cannot drift
  * from the pages or from the trailing-slash policy. 404 pages are excluded.
  */
 export const GET: APIRoute = async () => {
-  const entries: { loc: string; alternates: { hreflang: string; href: string }[] }[] = [];
+  const entries: { loc: string; lastmod?: string; alternates: { hreflang: string; href: string }[] }[] = [];
 
   for (const key of Object.keys(ROUTES) as RouteKey[]) {
     for (const locale of LOCALES) {
@@ -30,6 +31,7 @@ export const GET: APIRoute = async () => {
       ];
       entries.push({
         loc: absolute(articlePath(locale as Locale, articleSlug(article))),
+        lastmod: modifiedDate(article).toISOString(),
         // Alternates only when there is more than one language to list.
         alternates:
           versions.length > 1
@@ -49,6 +51,8 @@ export const GET: APIRoute = async () => {
       [
         '  <url>',
         `    <loc>${entry.loc}</loc>`,
+        // Only articles carry a real date.
+        ...(entry.lastmod ? [`    <lastmod>${entry.lastmod}</lastmod>`] : []),
         ...entry.alternates.map(
           (alt) =>
             `    <xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />`,

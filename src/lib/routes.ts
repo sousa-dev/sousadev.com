@@ -41,11 +41,18 @@ export function articlePath(locale: Locale, slug: string): string {
   return `${path(locale, 'blog')}/${slug}`;
 }
 
+/** RSS feed of one language: `/rss.xml` or `/pt/rss.xml`. */
+export function feedPath(locale: Locale): string {
+  return locale === DEFAULT_LOCALE ? '/rss.xml' : `/${locale}/rss.xml`;
+}
+
 export const SITE_URL = 'https://sousadev.com';
 
 export function absolute(pathname: string): string {
   return `${SITE_URL}${pathname === '/' ? '/' : pathname}`;
 }
+
+export const LOGO_URL = absolute('/logo/horizontal-two-tone-on-dark.svg');
 
 /**
  * Main navigation, used by the desktop nav and the mobile panel. The blog is

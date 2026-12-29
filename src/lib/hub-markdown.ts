@@ -25,7 +25,7 @@ const ALLOWED = new Set([...Object.keys(ATTRIBUTES), ...PLAIN]);
 const ALIGNMENT = /^text-align: (left|center|right)$/;
 const SCHEMES = new Set(['http', 'https', 'mailto']);
 /** Ids already on every article page. */
-const PAGE_IDS = ['main', 'proposal'];
+const PAGE_IDS = ['main', 'proposal', 'related-heading'];
 
 /** http, https, mailto and relative links. Browsers ignore control characters in a URL. */
 export function isSafeUrl(url: unknown, schemes = SCHEMES): boolean {

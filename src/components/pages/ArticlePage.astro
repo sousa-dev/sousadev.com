@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import ArticleBody from './Article.astro';
 import { otherLocale, type Locale } from '../../lib/i18n';
 import { articleSlug, getTranslation, isHubArticle, type Article } from '../../lib/blog';
-import { articlePath, path, absolute } from '../../lib/routes';
+import { modifiedDate } from '../../lib/discovery.ts';
+import { articlePath, path, absolute, LOGO_URL, SITE_URL } from '../../lib/routes';
 import { articleOgImage } from '../../lib/og';
 
 interface Props {
@@ -27,24 +28,24 @@ const alternates = [
 const ogImage = articleOgImage(locale, articleSlug(article), article.data.ogImage);
 const hub = isHubArticle(article) ? article : undefined;
 const { title, description, pubDate } = article.data;
-// A post edited while it waited in the queue was not modified after publication.
-const modified = new Date(Math.max(pubDate.valueOf(), article.data.updatedDate?.valueOf() ?? 0));
+const company = { '@type': 'Organization', name: 'Sousa Dev', url: SITE_URL };
 
 const structuredData = [
   {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: title,
-    description,
+    // A hub post may have no summary.
+    ...(description ? { description } : {}),
     datePublished: pubDate.toISOString(),
-    dateModified: modified.toISOString(),
+    dateModified: modifiedDate(article).toISOString(),
     inLanguage: locale === 'pt' ? 'pt-PT' : locale,
     image: absolute(ogImage),
     mainEntityOfPage: absolute(href),
     author: hub?.author
       ? { '@type': 'Person', name: hub.author }
-      : { '@type': 'Organization', name: 'Sousa Dev' },
-    publisher: { '@type': 'Organization', name: 'Sousa Dev' },
+      : company,
+    publisher: { ...company, logo: { '@type': 'ImageObject', url: LOGO_URL } },
     ...(hub?.tags.length ? { keywords: hub.tags.join(', ') } : {}),
   },
 ];

@@ -1,10 +1,12 @@
 ---
 import { render } from 'astro:content';
 import CTABlock from '../CTABlock.astro';
+import ArticleList from '../ArticleList.astro';
 import Eyebrow from '../Eyebrow.astro';
 import { useTranslations, formatDate, fill, otherLocale, type Locale } from '../../lib/i18n';
 import { path } from '../../lib/routes';
-import { isHubArticle, readingMinutes, type Article } from '../../lib/blog';
+import { getArticles, isHubArticle, readingMinutes, type Article } from '../../lib/blog';
+import { relatedArticles } from '../../lib/discovery.ts';
 
 interface Props {
   locale: Locale;
@@ -19,6 +21,7 @@ const other = otherLocale(locale);
 const hub = isHubArticle(article) ? article : undefined;
 const Content = isHubArticle(article) ? undefined : (await render(article)).Content;
 const minutes = readingMinutes(article.body ?? '');
+const related = relatedArticles(article, await getArticles(locale));
 ---
 
 <article class="article">
@@ -67,6 +70,15 @@ const minutes = readingMinutes(article.body ?? '');
     <div class="article__body measure">
       {Content ? <Content /> : <Fragment set:html={hub?.html} />}
     </div>
+
+    {
+      related.length > 0 && (
+        <section class="article__related" aria-labelledby="related-heading">
+          <h2 id="related-heading">{t.blog.related}</h2>
+          <ArticleList locale={locale} articles={related} />
+        </section>
+      )
+    }
 
     <p class="article__back">
       <a href={path(locale, 'blog')}>← {t.blog.backToIndex}</a>
@@ -178,6 +190,15 @@ const minutes = readingMinutes(article.body ?? '');
     padding-left: var(--s-5);
     color: var(--body-dark);
   }
+
+  .article__related {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+    max-width: 900px;
+    overflow-wrap: anywhere;
+  }
+  .article__related h2 { font-size: var(--text-h3); font-weight: 600; }
 
   .article__back a { color: var(--signal); font-size: var(--text-ui); }
 

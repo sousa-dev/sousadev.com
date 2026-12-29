@@ -81,6 +81,8 @@ Posts written in the [SousaDev blog hub](https://api.sousadev.com/api/v1/blog/gu
 
 Raw HTML in a post is dropped and only http, https, mailto and relative links are kept (`src/lib/hub-markdown.ts`). A post that cannot be used is skipped with a `[blog-hub]` line in the build log. If an article of this repository has the same slug, it wins and the hub is told. `pt-PT` translations appear under `/pt/blog`; a post without one is not listed in Portuguese.
 
+Every article, from the hub or from this repository, is also listed once live in `/sitemap.xml` (with `lastmod`), the RSS feeds `/rss.xml` and `/pt/rss.xml`, `/llms.txt` and the related articles under other posts. All of them read `getArticles()` in `src/lib/blog.ts`, and `isLive` in `src/lib/hub.ts` is the only place that decides whether an article is public yet: never list posts any other way. An article of this repository with a future `pubDate` waits too. The feeds and `/llms.txt` use existing copy from the dictionaries; `src/lib/discovery.ts` holds the shared logic.
+
 The key is in `/etc/sousadev/blog.env` (root-only, `BLOG_HUB_KEY=...`). Without it, pings get 503. After changing it, run `sudo systemctl restart sousadev-blog`. To run a sync by hand on the server:
 
 ```bash
