@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../components/pages/Guide.astro';
+import { path } from '../../lib/routes';
+import { GUIDE_PATH } from '../../lib/guide';
+---
+
+<Base
+  locale="en"
+  route="audit"
+  title="Before You Launch: ten checks for apps built with AI | Sousa Dev"
+  description="A free guide in plain words: ten problems that hide in AI-built apps, how to check your own, how to fix them, and a version your AI coding tool can run."
+  canonical={GUIDE_PATH}
+  alternates={[{ locale: 'en', href: GUIDE_PATH }]}
+  langHref={path('pt', 'audit')}
+  ogImage="/og/en-guide.png"
+>
+  <Guide />
+</Base>

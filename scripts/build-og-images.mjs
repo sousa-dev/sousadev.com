@@ -105,6 +105,13 @@ for (const [locale, dictionary] of Object.entries(dictionaries)) {
   }
 }
 
+// The free guide, in English only (src/components/pages/Guide.astro).
+await writeCard('en-guide.png', {
+  heading: 'Before You Launch: ten checks for apps built with AI',
+  eyebrow: 'Free guide',
+  covers: dictionaries.en.hero.covers.join(' \u00b7 '),
+});
+
 // One card per article that does not bring its own image. Agents adding posts
 // do not have to think about this: scripts/check-output.mjs fails the build if
 // an article's social image is missing, and README.md says to run `npm run og`.

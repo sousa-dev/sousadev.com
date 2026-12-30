@@ -41,7 +41,13 @@ for (const route of ROUTES) {
   }
 }
 
+// The free guide exists in English only.
+const GUIDE = '/vibe-code/before-you-launch';
+pages.push({ url: GUIDE, file: path.join(dist, 'vibe-code', 'before-you-launch', 'index.html'), locale: 'en', route: 'guide', englishOnly: true });
+
 const LEGACY = [
+  'vibe-code/before-you-launch/before-you-launch.pdf',
+  'vibe-code/before-you-launch/ai-agent.md',
   'privacy-policy.html',
   'terms-and-conditions.html',
   'cloud-identifier-privacy-policy.html',
@@ -79,6 +85,7 @@ for (const page of pages) {
   if (page.route !== 'home' || true) {
     for (const lang of ['hreflang="en"', 'hreflang="pt"', 'hreflang="x-default"']) {
       if (page.route === '404') continue;
+      if (page.englishOnly && lang === 'hreflang="pt"') continue;
       if (!html.includes(lang)) problems.push(`${page.url} is missing ${lang}`);
     }
   }

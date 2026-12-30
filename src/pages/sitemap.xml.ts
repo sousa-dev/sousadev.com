@@ -3,6 +3,7 @@ import { LOCALES, otherLocale, type Locale } from '../lib/i18n';
 import { ROUTES, path, articlePath, absolute, type RouteKey } from '../lib/routes';
 import { getArticles, getTranslation, articleSlug } from '../lib/blog';
 import { modifiedDate } from '../lib/discovery.ts';
+import { GUIDE_PATH } from '../lib/guide';
 
 /**
  * Built from the same route helper the links use, so the sitemap cannot drift
@@ -19,6 +20,9 @@ export const GET: APIRoute = async () => {
       });
     }
   }
+
+  // English only, so it lists no alternates.
+  entries.push({ loc: absolute(GUIDE_PATH), alternates: [] });
 
   for (const locale of LOCALES) {
     const articles = await getArticles(locale as Locale);

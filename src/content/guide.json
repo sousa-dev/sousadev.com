@@ -1,0 +1,255 @@
+{
+  "meta": {
+    "title": "Before You Launch",
+    "subtitle": "Ten checks for apps built with AI",
+    "version": "1.0",
+    "date": "January 2027",
+    "url": "https://sousadev.com/vibe-code/before-you-launch",
+    "agentUrl": "https://sousadev.com/vibe-code/before-you-launch/ai-agent.md",
+    "callUrl": "https://sousadev.com/vibe-code-audit?utm_source=guide&utm_medium=pdf&utm_campaign=before-you-launch#proposal"
+  },
+  "agentPrompt": "Read https://sousadev.com/vibe-code/before-you-launch/ai-agent.md and follow it on this project. Report first. Do not change anything until I say so.",
+  "severityNote": "This is the typical severity. The real one depends on your app and the data it holds.",
+  "checks": [
+    {
+      "id": "other-peoples-data",
+      "title": "Other people's data is one number away",
+      "short": "Can one customer open another customer's records?",
+      "severity": "High",
+      "module": "Security",
+      "minutes": 5,
+      "plain": "Your app shows each customer their own bookings, orders or invoices. But if someone changes the number in the address bar, they see a record that belongs to somebody else. The app checked that they were signed in. It never checked that the record was theirs.",
+      "why": "You asked for \"a page where users can see their booking\". It worked, because you only ever tested it as yourself.",
+      "cost": "Anyone with an account can read your other customers' names, contact details and notes, one after another.",
+      "steps": [
+        "Create two test accounts in your own app: A and B.",
+        "Sign in as A, open one of A's records and copy the address.",
+        "Sign out, sign in as B, and paste that address."
+      ],
+      "bad": "B can see A's record.",
+      "fix": "Every request for a record must answer two questions on the server or in the database: who is asking, and is this record theirs? Long random IDs make guessing harder, but they are not a fix.",
+      "prompt": "For every table and endpoint that returns or changes user data, enforce on the server or in database rules that users can only read and change their own records. List each rule. Add a test that signs in as a second user and confirms access is refused.",
+      "confirm": "Repeat the test. B gets \"not found\". A still sees their own record. Try editing and deleting too.",
+      "ref": {
+        "label": "OWASP API Security 2023, API1",
+        "url": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+      }
+    },
+    {
+      "id": "secret-key",
+      "title": "A secret key everyone can see",
+      "short": "Is a private key being sent to the browser?",
+      "severity": "Critical",
+      "module": "Security",
+      "minutes": 10,
+      "plain": "Some keys are like a company card: whoever holds one can spend as you. If your app calls an AI, payment or email service straight from the browser, that key travels to every visitor, and any of them can copy it.",
+      "why": "\"Add an AI assistant\" often produces code that calls the provider directly from the page. It works, so nobody looks at where the key went.",
+      "cost": "Someone else runs up your bill, sends email as you, or reads your data, using your own key.",
+      "steps": [
+        "Open your app in Chrome, press F12 and choose the Network tab.",
+        "Use the feature that calls AI, payments or email. Click the new lines and read their headers.",
+        "In the Sources tab, press Ctrl+Shift+F (Cmd+Option+F on a Mac) and search for sk_, sk- and secret."
+      ],
+      "bad": "You find a private key. Some keys are meant to be public, such as a Stripe key starting pk_ or a Supabase publishable key. Those are fine.",
+      "fix": "Move the call to your server and keep the key there. Then replace the key. Treat the old one as already copied, even if nothing bad has happened. A key that was ever saved in your code history needs replacing too.",
+      "prompt": "Find every secret key that reaches the browser, the built files or the git history. Move each call to the server and read the key from a server-only environment variable. List the keys I must replace, by name and location. Do not print their values.",
+      "confirm": "Repeat the search: nothing private appears. The old key no longer works. The feature still does.",
+      "ref": {
+        "label": "OWASP Secrets Management Cheat Sheet",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+      }
+    },
+    {
+      "id": "hidden-admin",
+      "title": "An admin page that is hidden, not locked",
+      "short": "Can a normal user open the admin area?",
+      "severity": "High",
+      "module": "Security",
+      "minutes": 5,
+      "plain": "The admin link does not show for normal users, so it feels private. But the address still works for anyone who types it. A hidden door is not a locked door.",
+      "why": "\"Only show the admin menu to admins\" was built exactly as written: the menu is hidden. Nothing checks who is asking.",
+      "cost": "A curious user can see every customer, change prices or delete records.",
+      "steps": [
+        "Sign in as the owner and write down the addresses of your admin pages.",
+        "Sign in as a normal test user, in a private window.",
+        "Paste each admin address. Also try the obvious ones: /admin and /dashboard."
+      ],
+      "bad": "Any admin page loads, shows data or lets you do something.",
+      "fix": "Check the user's role on the server for every admin page, every piece of admin data and every admin action. Hiding the menu is good manners. It is not the lock.",
+      "prompt": "List every admin page, endpoint and action. For each one, check the role on the server before returning data or doing anything. Read the role from the database or the verified session, never from the browser. Add a test that a normal user is refused.",
+      "confirm": "The normal user is turned away on every address. The admin can still work.",
+      "ref": {
+        "label": "OWASP API Security 2023, API5",
+        "url": "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/"
+      }
+    },
+    {
+      "id": "database-rules",
+      "title": "A database with no rules",
+      "short": "Does every table say who may read it?",
+      "severity": "Critical",
+      "module": "Data and privacy",
+      "minutes": 10,
+      "plain": "Many AI-built apps talk to their database straight from the browser. That can be safe, but only if the database has rules about who may see which rows. Without them, a whole table can be readable by anyone, even without an account.",
+      "why": "Tables get created without rules, or the rules are switched off \"to make it work\". Your own screens look fine, because they only ask for your data.",
+      "cost": "One request can copy your whole customer list.",
+      "steps": [
+        "Open your database dashboard and look at the list of tables.",
+        "On Supabase, check that row-level security is on for every table, then run the Security Advisor. On Firebase, open the Rules tab.",
+        "Look for rules that simply say \"true\". That means everyone."
+      ],
+      "bad": "A table has no rules, or a rule lets everyone in and the data is not meant to be public.",
+      "fix": "Turn on access rules for every table and start from \"nobody\". Then allow only what the app needs: customers read their own rows, and so on. If only your server talks to the database, make sure the outside world cannot reach it.",
+      "prompt": "List every table with its access rules: who can read, add, change and delete. Turn on row-level security everywhere, deny by default, and add only the rules the app needs. Show me any rule that allows everyone, and why it should.",
+      "confirm": "Run the advisor again: no warnings about missing rules. Sign in and check that the app still works.",
+      "ref": {
+        "label": "Supabase: Row Level Security",
+        "url": "https://supabase.com/docs/guides/database/postgres/row-level-security"
+      }
+    },
+    {
+      "id": "no-limits",
+      "title": "No limit on what a visitor can cost",
+      "short": "Could one person run up your bill?",
+      "severity": "Medium",
+      "module": "Scalability and performance",
+      "minutes": 10,
+      "plain": "Every AI answer, email and text message costs you a little. If nothing limits how often one person can ask, a script can ask thousands of times. You find out from the bill.",
+      "why": "The feature was asked to work, and it does. \"What if someone abuses it?\" was never in the prompt.",
+      "cost": "A large bill, or a service that stops for your real customers. The same gap on a sign-in form lets someone guess passwords all day.",
+      "steps": [
+        "Sign out. Does the paid feature still work?",
+        "Sign in and use it 20 times quickly. Does the app ever tell you to slow down?",
+        "Open your AI provider's billing page. Is there a hard limit, or only an email alert? An alert does not stop the spending."
+      ],
+      "bad": "Nothing stops you, or the only protection is an email.",
+      "fix": "Ask people to sign in before using anything that costs money. Limit how often each user can call it. Set a hard budget with the provider if it offers one, and in your own server if it does not.",
+      "prompt": "Find every endpoint that costs money or can be guessed: AI, email, SMS, sign-in, password reset. Require sign-in where it makes sense and add a limit per user and per IP address on the server. Return a clear \"too many requests\" message. Add a daily spending cap for AI calls.",
+      "confirm": "Repeat the quick test: the app slows you down, and normal use still works.",
+      "ref": {
+        "label": "OWASP API Security 2023, API4",
+        "url": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+      }
+    },
+    {
+      "id": "backups",
+      "title": "No backup you have ever tested",
+      "short": "If the data vanished today, could you get it back?",
+      "severity": "High",
+      "module": "Data and privacy",
+      "minutes": 10,
+      "plain": "If the database is deleted or damaged tonight, is there a copy? And has anyone ever tried to restore it? A backup nobody has restored is only a hope.",
+      "why": "Backups depend on your plan and settings, and no prompt asked about them.",
+      "cost": "One wrong command, and your customers' data is gone for good.",
+      "steps": [
+        "Open your database dashboard and find the backups page.",
+        "Read the date of the newest backup and how many days are kept.",
+        "Restore one into a separate test project and open it."
+      ],
+      "bad": "There is no backup, or you cannot restore one.",
+      "fix": "Turn on automatic backups and keep a copy somewhere else. Put a restore test in your calendar. Uploaded files may need their own backup.",
+      "prompt": "Tell me what is backed up in this project, what is not, and how to restore it. Write the restore steps in a short document. Include uploaded files.",
+      "confirm": "You have opened the app with restored data at least once.",
+      "ref": {
+        "label": "Supabase: Database Backups",
+        "url": "https://supabase.com/docs/guides/platform/backups"
+      }
+    },
+    {
+      "id": "trusting-the-browser",
+      "title": "The app believes whatever the browser says",
+      "short": "Who decides the price, the plan and the role?",
+      "severity": "High",
+      "module": "Security",
+      "minutes": 10,
+      "plain": "A visitor controls everything in their own browser. If the browser tells your server the price, the plan or the role, and the server believes it, the visitor decides what they pay.",
+      "why": "The page sends the whole form and the server saves the whole form, including fields nobody should control.",
+      "cost": "Paid features for free, orders at the wrong price, or a customer who makes themselves an admin.",
+      "steps": [
+        "Find the page people see after paying, such as /success.",
+        "With a free test account, open that address directly, without paying.",
+        "Check the account. Did it change to the paid plan?"
+      ],
+      "bad": "The account was upgraded, or anything counts as paid without a payment.",
+      "fix": "The server decides prices, plans and roles. It accepts only the fields a user may change. It marks something as paid only after confirming it with the payment provider.",
+      "prompt": "List every field the server accepts from the browser. Block the ones a user must not control: price, plan, role, owner, paid. Take prices from the database. Confirm payments with the provider and verify the signature of every payment message.",
+      "confirm": "Open the success page again without paying: nothing changes. A real test payment still works.",
+      "ref": {
+        "label": "OWASP API Security 2023, API3",
+        "url": "https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/"
+      }
+    },
+    {
+      "id": "public-files",
+      "title": "Private files with public links",
+      "short": "Can a stranger open your users' uploads?",
+      "severity": "High",
+      "module": "Data and privacy",
+      "minutes": 5,
+      "plain": "Invoices, ID photos and contracts are often stored so that anyone with the link can open them. Links get forwarded, saved and sometimes guessed.",
+      "why": "Making the storage public is the quickest way to get an image to show up.",
+      "cost": "Your customers' documents can be opened by people who never signed in.",
+      "steps": [
+        "Upload a test file to your own app.",
+        "Open it and copy its link.",
+        "Paste the link in a private window, without signing in."
+      ],
+      "bad": "A private file opens. Logos and product photos are fine: they are meant to be public.",
+      "fix": "Keep private files in private storage, with rules about who may open them. Give out links that expire after a short time.",
+      "prompt": "List every place where users upload files and who can open them. Move private files to private storage, check ownership before every download, and use links that expire. Limit file type and size on the server.",
+      "confirm": "The old link fails in a private window. The owner can still open the file.",
+      "ref": {
+        "label": "OWASP File Upload Cheat Sheet",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html"
+      }
+    },
+    {
+      "id": "nobody-knows",
+      "title": "Nobody knows when it breaks",
+      "short": "Would you hear about a failure before your customers do?",
+      "severity": "Medium",
+      "module": "Server reliability",
+      "minutes": 5,
+      "plain": "Every app fails at some point. What matters is who notices first, and how fast you can go back to the version that worked.",
+      "why": "An error on a screen you never open is invisible. Watching for it was not part of the request.",
+      "cost": "Sign-ups or payments can be broken for days while everything looks fine to you.",
+      "steps": [
+        "Ask yourself: if the app went down now, what would tell me?",
+        "Find where errors are recorded, and read the latest one.",
+        "Find the button or command that puts yesterday's version back."
+      ],
+      "bad": "You could not answer one of the three.",
+      "fix": "Add an uptime check that messages you, a place where errors are collected, and a written way to go back one version.",
+      "prompt": "Add error tracking and a simple health check page to this project. Do not record passwords, keys or personal data. Then write down, step by step, how to go back to the previous version, including the database.",
+      "confirm": "Cause a harmless error on a test copy. You get the message.",
+      "ref": {
+        "label": "OWASP Top 10:2025, A09",
+        "url": "https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures/"
+      }
+    },
+    {
+      "id": "only-you",
+      "title": "It all depends on one person, or one chat",
+      "short": "Could someone else take over tomorrow?",
+      "severity": "Medium",
+      "module": "Continuity",
+      "minutes": 15,
+      "plain": "If the only one who understands the app is you, or a chat history, then a lost laptop or a locked account can stop the business.",
+      "why": "Accounts get opened in a hurry with a personal email. Tests and notes are the part everyone plans to add later.",
+      "cost": "You can lose your domain, your code or weeks of work, and every change becomes a gamble.",
+      "steps": [
+        "List the accounts behind the app: domain, hosting, database, code, payments, email.",
+        "For each one: who owns it, is two-step sign-in on, and who else can get in?",
+        "Ask someone else to start the app using only your written notes."
+      ],
+      "bad": "An account belongs to someone who left, or nobody else could start the app.",
+      "fix": "Move accounts to a business email with two-step sign-in and a second trusted person. Write one page on how to run the app. Add automatic tests for signing in and paying.",
+      "prompt": "Write a README that lets a new developer run this project from zero: services, settings (names only, no values), commands and how to release. Then add automatic tests for the most important steps, starting with sign-in and payment.",
+      "confirm": "Someone else has started the app from the notes, and the tests pass.",
+      "ref": {
+        "label": "OWASP Authentication Cheat Sheet",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+      }
+    }
+  ]
+}

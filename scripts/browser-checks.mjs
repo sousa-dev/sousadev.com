@@ -613,7 +613,7 @@ try {
     for (const width of [1440, 1024, 768, 390]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       const overflow = [];
-      for (const route of ['/', '/services', '/process', '/products', '/about', '/vibe-code-audit', '/verify', '/contact', '/pt', '/pt/products', '/pt/vibe-code-audit', '/pt/verify']) {
+      for (const route of ['/', '/services', '/process', '/products', '/about', '/vibe-code-audit', '/vibe-code/before-you-launch', '/verify', '/contact', '/pt', '/pt/products', '/pt/vibe-code-audit', '/pt/verify']) {
         await page.goto(`${server.origin}${route}`);
         // The page must not scroll sideways. documentElement.scrollWidth is not
         // a reliable signal here: the mobile product row is a scroll-snap

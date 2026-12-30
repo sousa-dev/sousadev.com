@@ -1,0 +1,281 @@
+---
+import Button from '../Button.astro';
+import Eyebrow from '../Eyebrow.astro';
+import CTABlock from '../CTABlock.astro';
+import { useTranslations } from '../../lib/i18n';
+import { path } from '../../lib/routes';
+import guide, { GUIDE_PDF, GUIDE_AGENT } from '../../lib/guide';
+
+const t = useTranslations('en');
+const num = (index: number) => String(index + 1).padStart(2, '0');
+---
+
+<section class="hero">
+  <div class="texture"></div>
+  <div class="container hero__inner">
+    <Eyebrow>Free guide</Eyebrow>
+    <h1 class="hero__title">Before You <span class="accent">Launch</span></h1>
+    <p class="lead hero__sub">
+      Ten checks for apps built with AI. Plain words, a few minutes each, and most need no code. Read it here, take
+      the PDF, or let your AI tool run the checks.
+    </p>
+    <div class="hero__actions">
+      <Button href="#checks" size="lg">Start with check 1</Button>
+      <Button
+        href={GUIDE_PDF}
+        variant="secondary"
+        size="lg"
+        data-umami-event="guide-download"
+        data-umami-event-location="hero">Download the PDF</Button
+      >
+    </div>
+    <p class="label label--sm">No email needed</p>
+  </div>
+</section>
+
+<section class="section--tight agent" id="ai-agent" aria-labelledby="agent-heading">
+  <div class="container">
+    <div class="agent__card">
+      <div>
+        <h2 class="agent__title" id="agent-heading">Let your AI tool do the checking</h2>
+        <p>
+          Paste this into your AI coding tool. It reads a version of the guide written for agents, runs the ten checks
+          on your project and gives you a report. It is told to change nothing until you say so.
+        </p>
+      </div>
+      <div class="prompt">
+        <p class="prompt__text prompt__text--mono" id="agent-prompt">{guide.agentPrompt}</p>
+        <button
+          type="button"
+          class="copy"
+          data-copy="agent-prompt"
+          data-umami-event="guide-agent-copy"
+          hidden>Copy</button
+        >
+      </div>
+      <p class="agent__file">
+        Your tool cannot open links?
+        <a href={GUIDE_AGENT} download data-umami-event="guide-agent-download">Download ai-agent.md</a> and add it to your
+        project.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section on-paper" id="checks" aria-labelledby="checks-heading">
+  <div class="container checks">
+    <header class="checks__head">
+      <h2 id="checks-heading">The ten checks</h2>
+      <p class="lead">
+        Tap a question to open it. Only test apps you own, with test accounts and made-up data.
+      </p>
+    </header>
+    <ol class="list">
+      {
+        guide.checks.map((check, index) => (
+          <li>
+            <details class="check" id={check.id} open={index === 0}>
+              <summary>
+                <span class="check__num">{num(index)}</span>
+                <span class="check__q">{check.short}</span>
+                <span class:list={['sev', `sev--${check.severity.toLowerCase()}`]}>{check.severity}</span>
+              </summary>
+              <div class="check__body">
+                <h3>{check.title}</h3>
+                <p>{check.plain}</p>
+                <p>
+                  <strong>Why it happens.</strong> {check.why}
+                </p>
+                <p>
+                  <strong>What it can cost.</strong> {check.cost}
+                </p>
+                <div class="steps">
+                  <h4>Check your own app</h4>
+                  <p class="label label--sm">About {check.minutes} minutes</p>
+                  <ol>
+                    {check.steps.map((step) => (
+                      <li>{step}</li>
+                    ))}
+                  </ol>
+                  <p class="steps__bad">
+                    <strong>You have this problem if:</strong> {check.bad}
+                  </p>
+                </div>
+                <p>
+                  <strong>How to fix it.</strong> {check.fix}
+                </p>
+                <div class="prompt">
+                  <h4 class="label label--sm prompt__label">Ask your AI tool</h4>
+                  <p class="prompt__text" id={`${check.id}-prompt`}>
+                    {check.prompt}
+                  </p>
+                  <button type="button" class="copy" data-copy={`${check.id}-prompt`} data-umami-event="guide-prompt-copy" hidden>
+                    Copy
+                  </button>
+                </div>
+                <p>
+                  <strong>Is it fixed?</strong> {check.confirm}
+                </p>
+                <p class="check__ref">
+                  Learn more: <a href={check.ref.url} rel="noopener">{check.ref.label}</a>
+                </p>
+              </div>
+            </details>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="checks__note">
+      {guide.severityNote} The times are estimates. These checks find common problems; passing them does not prove that an
+      app is secure.
+    </p>
+    <div class="checks__more">
+      <Button href={GUIDE_PDF} size="lg" data-umami-event="guide-download" data-umami-event-location="end"
+        >Download the PDF</Button
+      >
+      <a href={path('en', 'audit')} data-umami-event="guide-audit-click">See what our audit covers</a>
+    </div>
+  </div>
+</section>
+
+<CTABlock
+  locale="en"
+  mode="form"
+  id="guide-proposal"
+  title={t.audit.ctaTitle}
+  lead={t.audit.ctaSub}
+  form={{ submit: t.audit.primary, msg: t.audit.formMsg, msgPlaceholder: t.audit.formMsgPlaceholder }}
+/>
+
+<script>
+  // Copy buttons appear only where copying works; the text itself is always on the page.
+  if (navigator.clipboard) {
+    document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        const text = document.getElementById(button.dataset.copy ?? '')?.textContent?.trim();
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Select the text to copy it';
+        }
+        setTimeout(() => (button.textContent = 'Copy'), 2500);
+      });
+    });
+  }
+  // A link to one check, such as #backups, opens it.
+  const openTarget = () => {
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  };
+  openTarget();
+  addEventListener('hashchange', openTarget);
+</script>
+
+<style>
+  .hero { position: relative; overflow: hidden; }
+  .hero__inner { position: relative; padding-block: var(--s-10) var(--s-9); display: flex; flex-direction: column; gap: var(--s-6); }
+  .hero__title { margin: 0; }
+  .accent { color: var(--green); }
+  .hero__sub { max-width: 640px; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+
+  .agent { padding-block: 0 var(--s-9); }
+  .agent__card {
+    background: var(--graphite);
+    border: 1px solid var(--status-live-border);
+    border-radius: var(--r-xl);
+    padding: var(--s-7);
+    display: grid;
+    gap: var(--s-5);
+    color: var(--body-dark);
+  }
+  .agent__title { color: var(--text-on-ink); font-size: 30px; line-height: 1.15; margin-bottom: var(--s-3); }
+  .agent__card > div > p { max-width: 720px; }
+  .agent__file { font-size: var(--text-ui); }
+  .agent__file a { color: var(--signal); text-decoration: underline; text-underline-offset: 3px; }
+
+  .prompt {
+    background: var(--ink);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-lg);
+    padding: var(--s-5);
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+  }
+  .prompt__text { color: var(--text-on-ink); font-size: var(--text-ui); overflow-wrap: anywhere; }
+  .prompt__text--mono { font-family: var(--font-mono); font-size: var(--text-small); line-height: 1.7; }
+  .prompt .prompt__label { color: var(--signal); margin: 0; }
+  .copy {
+    min-height: var(--tap-min);
+    padding: 0 var(--s-5);
+    border: 1px solid var(--green);
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--text-on-ink);
+    font: 600 var(--text-ui) var(--font-body);
+    cursor: pointer;
+  }
+  .copy[hidden] { display: none; }
+  .copy:hover { background: var(--green); color: var(--ink); }
+  .prompt .copy:focus-visible { outline-color: var(--signal); }
+
+  .checks { max-width: 920px; }
+  .checks__head { display: grid; gap: var(--s-4); margin-bottom: var(--s-7); }
+  .list { list-style: none; padding: 0; margin: 0; border-bottom: 1px solid var(--paper-border-strong); }
+  .check { border-top: 1px solid var(--paper-border-strong); scroll-margin-top: 90px; }
+  summary {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-5) 0;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .check__num { font-family: var(--font-mono); font-size: var(--text-small); color: var(--slate); }
+  .check__q { font-family: var(--font-display); font-size: var(--text-card-title); font-weight: 600; line-height: 1.25; }
+  summary:hover .check__q { color: var(--forest); }
+  .sev {
+    font-family: var(--font-mono);
+    font-size: var(--text-label-sm);
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border: 1px solid var(--paper-border-strong);
+    border-radius: var(--r-pill);
+    color: var(--ink);
+  }
+  .sev--high { border-color: var(--amber); }
+  .sev--critical { background: var(--amber); border-color: var(--amber); }
+
+  .check__body { display: grid; gap: var(--s-4); padding: 0 0 var(--s-7) 52px; color: var(--body-light); }
+  .check__body strong { color: var(--ink); }
+  .check__body h3 { font-size: var(--text-h3); color: var(--ink); }
+  .check__body h4 { margin: 0; }
+  .check__ref { font-size: var(--text-ui); }
+  .check__ref a, .checks__more a:not(:global(.btn)) { color: var(--forest); text-decoration: underline; text-underline-offset: 3px; }
+
+  .steps { background: #fff; border: 1px solid var(--paper-border-strong); border-radius: var(--r-lg); padding: var(--s-5) var(--s-6); display: grid; gap: var(--s-3); }
+  .steps h4 { font-family: var(--font-display); font-size: var(--text-flow-title); color: var(--ink); }
+  .steps ol { margin: 0; padding-left: 22px; display: grid; gap: var(--s-2); color: var(--ink); }
+  .steps__bad { border-top: 1px solid var(--paper-border); padding-top: var(--s-3); }
+
+  .checks__note { margin-top: var(--s-6); font-size: var(--text-ui); color: var(--body-light); }
+  .checks__more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); margin-top: var(--s-6); }
+
+  .agent + .on-paper + :global(.cta) { padding-top: var(--section-pad); }
+
+  @media (max-width: 639px) {
+    .hero__inner { padding-block: var(--s-8) var(--s-7); gap: var(--s-5); }
+    .agent__card { padding: var(--s-5); }
+    .agent__title { font-size: 26px; }
+    summary { grid-template-columns: 28px minmax(0, 1fr) auto; }
+    .check__q { font-size: var(--text-flow-title); }
+    .check__body { padding-left: 0; }
+    .steps { padding: var(--s-4); }
+  }
+</style>

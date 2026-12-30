@@ -11,6 +11,8 @@ import path from 'node:path';
 import { launch, serveDist } from './browser-lib.mjs';
 
 const ROUTES = ['', 'services', 'process', 'products', 'about', 'blog', 'vibe-code-audit', 'verify', 'contact', 'privacy', '404'];
+/** English only, so it is not in ROUTES. */
+const GUIDE = '/vibe-code/before-you-launch';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 /** Articles in the build, if any. */
@@ -50,9 +52,10 @@ try {
     const urls = ROUTES.flatMap((route) =>
       ['', '/pt'].map((prefix) => `${prefix}/${route}`.replace(/\/$/, '') || '/'),
     );
-    for (const url of [...urls, ...(await articleUrls())]) {
+    for (const url of [...urls, GUIDE, ...(await articleUrls())]) {
       await page.goto(`${server.origin}${url}`);
       await page.waitForTimeout(120);
+      if (url === GUIDE) await page.locator('main details').evaluateAll((all) => all.forEach((d) => (d.open = true)));
       await scan(`${url} @${width}`, page);
     }
     await context.close();
